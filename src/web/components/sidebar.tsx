@@ -42,15 +42,16 @@ export function Sidebar({
     writeUiPreference('nod.sidebar-width', String(next));
   }
   function resize(event: ReactPointerEvent<HTMLDivElement>) {
-    const left = aside.current?.getBoundingClientRect().left;
-    if (left === undefined || event.button !== 0) return;
+    const box = aside.current?.getBoundingClientRect();
+    if (!box || event.button !== 0) return;
+    const rtl = getComputedStyle(document.documentElement).direction === 'rtl';
     event.preventDefault();
     const start = width;
     let latest = width;
     let collapse = panelHidden;
     document.documentElement.classList.add('is-resizing-sidebar');
     const follow = (move: PointerEvent) => {
-      const raw = move.clientX - left;
+      const raw = rtl ? box.right - move.clientX : move.clientX - box.left;
       collapse = raw < collapseWidth;
       setPreview(collapse);
       if (!collapse) {

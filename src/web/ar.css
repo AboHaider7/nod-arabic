@@ -1,0 +1,88 @@
+/* Arabic / right-to-left adjustments for the chat pilot.
+   Only loaded because this fork runs the interface in Arabic; every rule is scoped to
+   html[dir='rtl'] so removing the import returns the interface to its original layout. */
+
+html[dir='rtl'] {
+  --font-sans: 'Segoe UI', 'Noto Naskh Arabic', 'Geeza Pro', Tahoma, system-ui, sans-serif;
+}
+
+html[dir='rtl'] body {
+  direction: rtl;
+  line-height: 1.65;
+}
+
+/* letter spacing breaks Arabic joining; the Latin rules in the app set it on many labels */
+html[dir='rtl'] * {
+  letter-spacing: normal !important;
+}
+
+/* code, keys and shortcuts keep their own direction */
+html[dir='rtl'] pre,
+html[dir='rtl'] code,
+html[dir='rtl'] kbd,
+html[dir='rtl'] samp,
+html[dir='rtl'] .cm-editor,
+html[dir='rtl'] .monaco-editor {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+/* typed text follows its own first letter, so an English path inside Arabic stays readable */
+html[dir='rtl'] input,
+html[dir='rtl'] textarea,
+html[dir='rtl'] [contenteditable] {
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+html[dir='rtl'] .message-body,
+html[dir='rtl'] .message-text {
+  unicode-bidi: plaintext;
+}
+
+/* chat.css aligns message content to the left; in RTL it follows the page direction */
+html[dir='rtl'] .chat-page .message-content {
+  text-align: start;
+}
+
+/* the composer placeholder is drawn by CSS from the editor's attribute, so it is
+   translated here rather than in the editor DOM (writing there makes ProseMirror loop) */
+html[dir='rtl'] .composer-editor p.is-editor-empty:first-child::before {
+  float: right;
+}
+html[dir='rtl'] .composer-editor p.is-editor-empty:first-child[data-placeholder='Message Nod…']::before {
+  content: 'رسالة إلى Nod…';
+}
+html[dir='rtl'] .composer-editor p.is-editor-empty:first-child[data-placeholder^='Send another message to']::before {
+  content: 'أرسل رسالة أخرى إلى Nod…';
+}
+
+/* file names, paths and URLs: isolated so a Windows path or a link keeps its own order */
+html[dir='rtl'] .attachment-name,
+html[dir='rtl'] .attachment-card,
+html[dir='rtl'] .file-name {
+  unicode-bidi: isolate;
+}
+
+/* directional icons point the other way in RTL (the same drawings as the upstream gist) */
+html[dir='rtl'] svg > path[d='M9.06 1.5 3.31 7.25h11.94v1.5H3.31l5.75 5.75L8 15.56.44 8 8 .44z'],
+html[dir='rtl'] svg > path[d='m9.768 2-4.75 4.75H15.25v2.5H5.018L9.768 14 8 15.768.232 8 8 .232z'],
+html[dir='rtl'] svg > path[d='m6.849 1.25-.425.424L2.697 5.4h8.653v1.2H2.697l3.727 3.726.425.424-.849.849-.424-.425-4.75-4.75L.401 6l.425-.424 4.75-4.75L6 .401z'],
+html[dir='rtl'] svg > path[d='m7.272 1.75-.635.637L3.924 5.1h7.226v1.8H3.924l2.713 2.713.635.637L6 11.523l-.637-.636-4.25-4.25L.478 6l.635-.637 4.25-4.25L6 .478z'],
+html[dir='rtl'] svg > path[d='M15.56 8 8 15.56 6.94 14.5l5.75-5.75H.75v-1.5h11.94L6.94 1.5 8 .44z'],
+html[dir='rtl'] svg > path[d='M15.768 8 8 15.768 6.232 14l4.75-4.75H.75v-2.5h10.232L6.232 2 8 .232z'],
+html[dir='rtl'] svg > path[d='m6.424.826 4.75 4.75.425.424-.425.424-4.75 4.75-.424.425-.849-.849.425-.424L9.303 6.6H.65V5.4h8.653L5.576 1.674l-.425-.424L6 .401z'],
+html[dir='rtl'] svg > path[d='m6.637 1.113 4.25 4.25.636.637-.636.637-4.25 4.25-.637.636-1.272-1.273.635-.637L8.076 6.9H.85V5.1h7.226L5.363 2.387l-.635-.637L6 .478z'],
+html[dir='rtl'] svg > path[d='M11.81 1.5 5.31 8l6.5 6.5-1.06 1.06L3.19 8 10.75.44z'],
+html[dir='rtl'] svg > path[d='m12.268 2-6 6 6 6-1.768 1.768L2.732 8 10.5.232z'],
+html[dir='rtl'] svg > path[d='m7.576.576-5 5L2.151 6l.425.424 5 5 .424.425.849-.849-.425-.424L3.848 6l4.576-4.576L8.849 1 8 .151z'],
+html[dir='rtl'] svg > path[d='m9.272 1.5-.635.637L4.773 6l3.864 3.863.635.637L8 11.773l-.637-.636-4.5-4.5L2.228 6l.635-.637 4.5-4.5L8 .228z'],
+html[dir='rtl'] svg > path[d='m12.81 8-7.56 7.56-1.06-1.06 6.5-6.5-6.5-6.5L5.25.44z'],
+html[dir='rtl'] svg > path[d='M13.268 8 5.5 15.768 3.732 14l6-6-6-6L5.5.232z'],
+html[dir='rtl'] svg > path[d='m4.424.576 5 5L9.849 6l-.425.424-5 5-.424.425L3.151 11l.425-.424L8.152 6 3.576 1.424 3.151 1 4 .151z'],
+html[dir='rtl'] svg > path[d='m4.637.863 4.5 4.5.635.637-.635.637-4.5 4.5-.637.636L2.728 10.5l.635-.637L7.227 6 3.363 2.137 2.728 1.5 4 .228z'] {
+  transform: scaleX(-1);
+  transform-box: fill-box;
+  transform-origin: center;
+}

@@ -341,7 +341,7 @@ function SenderOffer({ apps, standalone }: { apps: string[]; standalone?: boolea
         {!standalone && `${moreIdeasLead} `}You also get email from{' '}
         {offered.map((slug, index) => (
           <Fragment key={slug}>
-            {index > 0 && (index === offered.length - 1 ? ' and ' : ', ')}
+            {index > 0 && (index === offered.length - 1 ? ' و ' : '، ')}
             <button
               type="button"
               className="sender-app"

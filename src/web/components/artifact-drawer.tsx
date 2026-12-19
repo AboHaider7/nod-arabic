@@ -451,12 +451,16 @@ export default function ArtifactDrawer({
     const page = root.current?.parentElement;
     if (!page || event.button !== 0) return;
     event.preventDefault();
-    const right = page.getBoundingClientRect().right;
+    const box = page.getBoundingClientRect();
+    const rtl = getComputedStyle(page).direction === 'rtl';
     let latest = docked;
     page.classList.add('is-resizing-artifact');
     const follow = (move: PointerEvent) => {
       latest = Math.round(
-        Math.min(Math.max(right - move.clientX, minimumWidth), page.clientWidth - minimumChat),
+        Math.min(
+          Math.max(rtl ? move.clientX - box.left : box.right - move.clientX, minimumWidth),
+          page.clientWidth - minimumChat,
+        ),
       );
       setWidth(latest);
     };

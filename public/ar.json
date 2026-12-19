@@ -1,0 +1,922 @@
+{
+ "strings": {
+  ", or Command plus Return,": "، أو Command مع Return،",
+  ", or ask Nod here.": "، أو اطلب مني هنا.",
+  "Add credits": "إضافة رصيد",
+  "Add credits with the provider, or choose another connection.": "أضف رصيداً من المزوّد، أو اختر اتصالاً آخر.",
+  "Add to message": "إضافة إلى الرسالة",
+  "Agency": "وكالة",
+  "Airport change": "تغيير مطار",
+  "Airport change unknown": "تغيير مطار غير معروف",
+  "Allow microphone access": "السماح باستخدام الميكروفون",
+  "Allow microphone access in your browser or system settings, then try again.": "اسمح باستخدام الميكروفون من إعدادات المتصفح أو النظام، ثم حاول مرة أخرى.",
+  "An attachment is unavailable.": "أحد المرفقات غير متاح.",
+  "App": "التطبيق",
+  "Apply link": "تطبيق الرابط",
+  "Approve": "موافقة",
+  "Apps": "التطبيقات",
+  "Artifacts": "المخرجات",
+  "Ask me anything": "اسألني أي شيء",
+  "Attach files": "إرفاق ملفات",
+  "Attach files or paste an image": "أرفق ملفات أو الصق صورة",
+  "Attach these files again:": "أرفق هذه الملفات مرة أخرى:",
+  "Attachment": "مرفق",
+  "Audio message": "رسالة صوتية",
+  "Audio messages": "رسائل صوتية",
+  "Audio needs attention": "التسجيل الصوتي يحتاج انتباهك",
+  "Back to Memory": "رجوع إلى الذاكرة",
+  "Back to chat": "رجوع إلى المحادثة",
+  "Back to latest": "رجوع إلى الأحدث",
+  "Back to latest,": "رجوع إلى الأحدث،",
+  "Bigger jobs like research or a booking run here while you chat.": "المهام الأكبر مثل البحث أو الحجز تعمل هنا أثناء محادثتك.",
+  "Booking reference": "رقم الحجز",
+  "Booking status unknown": "حالة الحجز غير معروفة",
+  "Both": "كلاهما",
+  "Browser screenshot.": "لقطة شاشة من المتصفح.",
+  "Browser screenshot:": "لقطة شاشة من المتصفح:",
+  "Build, test and run your workflows and agents.": "ابنِ سير عملك ووكلاءك واختبرها وشغّلها.",
+  "CSV file": "ملف CSV",
+  "Cancel": "إلغاء",
+  "Cancel link": "إلغاء الرابط",
+  "Cancel recording": "إلغاء التسجيل",
+  "Cancel reply": "إلغاء الرد",
+  "Cancel sending": "إلغاء الإرسال",
+  "Cancelled": "أُلغي",
+  "Cancelled.": "أُلغي.",
+  "Can’t check sign-in right now.": "لا أستطيع التحقق من تسجيل الدخول الآن.",
+  "Card saved": "حُفظت البطاقة",
+  "Card security code": "رمز أمان البطاقة",
+  "Channels": "القنوات",
+  "Chasing a hunch…": "ألاحق حدساً…",
+  "Chat": "المحادثة",
+  "Chat restarted. Send your request again.": "أُعيد تشغيل المحادثة. أرسل طلبك مرة أخرى.",
+  "Chats": "المحادثات",
+  "Check failed": "فشل التحقق",
+  "Check its access with the provider, or choose another model.": "تحقق من وصوله لدى المزوّد، أو اختر موديلاً آخر.",
+  "Check this connection’s daily limit or choose another model.": "تحقق من الحد اليومي لهذا الاتصال أو اختر موديلاً آخر.",
+  "Checking back": "سأتابع لاحقاً",
+  "Checking reply availability…": "أتحقق من إمكانية الرد…",
+  "Checking your model connection…": "أتحقق من اتصال الموديل…",
+  "Checking…": "أتحقق…",
+  "Choose a date and time.": "اختر تاريخاً ووقتاً.",
+  "Choose a day of the month.": "اختر يوماً من الشهر.",
+  "Choose a day of the week.": "اختر يوماً من الأسبوع.",
+  "Choose a model to start chatting": "اختر موديلاً لبدء المحادثة",
+  "Choose a reaction": "اختر تفاعلاً",
+  "Choose a valid avatar.": "اختر صورة رمزية صحيحة.",
+  "Choose a valid date and time.": "اختر تاريخاً ووقتاً صحيحين.",
+  "Choose a valid time.": "اختر وقتاً صحيحاً.",
+  "Choose another model": "اختر موديلاً آخر",
+  "Choose files": "اختر ملفات",
+  "Choose how often this schedule repeats.": "اختر كم مرة تتكرر هذه الجدولة.",
+  "Choose one emoji.": "اختر رمزاً واحداً.",
+  "Choose this file again.": "اختر هذا الملف مرة أخرى.",
+  "Clear search": "مسح البحث",
+  "Close": "إغلاق",
+  "Close preview": "إغلاق المعاينة",
+  "Close private entry": "إغلاق الإدخال الخاص",
+  "Close settings": "إغلاق الإعدادات",
+  "Commands": "الأوامر",
+  "Connect": "ربط",
+  "Connect Notion again": "أعد ربط Notion",
+  "Connect a microphone, then try again.": "وصّل ميكروفوناً ثم حاول مرة أخرى.",
+  "Connect app": "ربط تطبيق",
+  "Connecting the nodes…": "أوصل العُقد…",
+  "Connecting…": "أربط…",
+  "Continue": "متابعة",
+  "Conversation": "المحادثة",
+  "Copied": "نُسخ",
+  "Copy": "نسخ",
+  "Copy Markdown": "نسخ Markdown",
+  "Copy code": "نسخ الكود",
+  "Copy image": "نسخ الصورة",
+  "Copy message": "نسخ الرسالة",
+  "Copy table": "نسخ الجدول",
+  "Could not copy. Select the text and copy it.": "تعذّر النسخ. حدّد النص وانسخه.",
+  "Could not dismiss this prompt. Try again.": "تعذّر إغلاق هذا الطلب. حاول مرة أخرى.",
+  "Could not find that message in this chat.": "لم أجد تلك الرسالة في هذه المحادثة.",
+  "Could not find the first unread message.": "لم أجد أول رسالة غير مقروءة.",
+  "Could not load the choices.": "تعذّر تحميل الخيارات.",
+  "Could not load the formatting controls.": "تعذّر تحميل أدوات التنسيق.",
+  "Couldn’t check this reply.": "تعذّر التحقق من هذا الرد.",
+  "Counting on fingers…": "أعدّ على أصابعي…",
+  "Create your first schedule": "أنشئ أول جدولة",
+  "Custom timing": "توقيت مخصص",
+  "Daily quota reached": "بلغت الحد اليومي",
+  "Date not provided": "التاريخ غير متوفر",
+  "Day": "يوم",
+  "Desktop settings are unavailable.": "إعدادات سطح المكتب غير متاحة.",
+  "Desktop updates are unavailable.": "تحديثات سطح المكتب غير متاحة.",
+  "Desktop zoom is unavailable.": "تكبير سطح المكتب غير متاح.",
+  "Details": "التفاصيل",
+  "Discard recording": "تجاهل التسجيل",
+  "Dismiss": "إغلاق",
+  "Dismiss feedback hint": "إغلاق تلميح الملاحظات",
+  "Dismiss notification": "إغلاق الإشعار",
+  "Done": "تم",
+  "Doodling on a napkin…": "أشخبط على منديل…",
+  "Download": "تنزيل",
+  "Download file": "تنزيل الملف",
+  "Download this image to use its original format.": "نزّل هذه الصورة لاستخدام صيغتها الأصلية.",
+  "Draft, not sent": "مسودة، لم تُرسل",
+  "Duration not given": "المدة غير محددة",
+  "Dusting off the toolbox…": "أنفض الغبار عن العدة…",
+  "Edit nod": "تعديل الـnod",
+  "Empty position": "موضع فارغ",
+  "Engineering": "هندسة",
+  "Enter a valid http or https URL.": "أدخل رابط http أو https صحيحاً.",
+  "Enter a valid website link.": "أدخل رابط موقع صحيحاً.",
+  "Enter to send. Shift or Alt plus Enter for a new line or list item.": "Enter للإرسال. Shift أو Alt مع Enter لسطر جديد أو عنصر جديد في القائمة.",
+  "Every": "كل",
+  "Every Saturday and Sunday": "كل سبت وأحد",
+  "Every day": "كل يوم",
+  "Every hour": "كل ساعة",
+  "Every hour at :": "كل ساعة عند :",
+  "Every minute": "كل دقيقة",
+  "Every schedule in one place.": "كل الجدولات في مكان واحد.",
+  "Every weekday": "كل أيام العمل",
+  "Excel": "Excel",
+  "Excel file": "ملف Excel",
+  "Expired": "منتهي",
+  "Failed": "فشلت",
+  "File": "ملف",
+  "File actions for": "إجراءات الملف لـ",
+  "Files": "ملفات",
+  "Find and work with your pages and databases.": "ابحث في صفحاتك وقواعد بياناتك واعمل عليها.",
+  "Find and work with your projects and issues.": "ابحث في مشاريعك ومهامك واعمل عليها.",
+  "Find conversations and keep up with your team.": "تابع المحادثات وابقَ على اطلاع بفريقك.",
+  "Find email and stay on top of replies.": "ابحث في البريد وتابع الردود.",
+  "Find files and keep documents within reach.": "ابحث في الملفات وأبقِ المستندات في متناولك.",
+  "Finding new messages": "أبحث عن الرسائل الجديدة",
+  "Finding the right drawer…": "أبحث عن الدرج المناسب…",
+  "Fitting the puzzle together…": "أركّب قطع الأحجية…",
+  "Flipping switches…": "أقلّب المفاتيح…",
+  "Following the thread…": "أتتبع الخيط…",
+  "For me": "لنفسي",
+  "For my clients": "لعملائي",
+  "Free time, travel or a tentative block.": "وقت فراغ أو تنقل أو موعد مبدئي.",
+  "Freelance or consulting": "عمل حر أو استشارات",
+  "Friday": "الجمعة",
+  "Gathering threads…": "أجمع الخيوط…",
+  "Getting ready…": "أستعد…",
+  "Go to a page, file, or task": "انتقل إلى صفحة أو ملف أو مهمة",
+  "Go to original message": "الانتقال إلى الرسالة الأصلية",
+  "Go to task": "الانتقال إلى المهمة",
+  "Got your message. I’ll read it after this step.": "وصلتني رسالتك، سأقرأها بعد هذه الخطوة.",
+  "HTML file": "ملف HTML",
+  "Handle bookings and errands online": "إدارة الحجوزات والمشاوير عبر الإنترنت",
+  "Help me create a schedule. Ask me one question at a time to work out what to do and when.": "ساعدني في إنشاء جدولة. اسألني سؤالاً واحداً في كل مرة لنحدد ماذا نفعل ومتى.",
+  "Help shape Nod": "ساهم في تطوير Nod",
+  "Hide": "إخفاء",
+  "Hide trace": "إخفاء التتبع",
+  "Humming quietly…": "أدندن بهدوء…",
+  "I agree that n8n GmbH links my email to my Nod usage data and emails me about Nod and other n8n products.": "أوافق على أن تربط n8n GmbH بريدي ببيانات استخدامي لـNod وتراسلني عن Nod ومنتجات n8n الأخرى.",
+  "I run my own business": "أدير عملي الخاص",
+  "If you want more ideas, just ask me.": "إن أردت مزيداً من الأفكار، اطلبها مني.",
+  "Image": "صورة",
+  "Image copied": "نُسخت الصورة",
+  "Image copying is unavailable.": "نسخ الصور غير متاح.",
+  "Joining the dots…": "أصل النقاط…",
+  "Just me": "أنا فقط",
+  "Lining things up…": "أصف الأمور…",
+  "Lining up the dominoes…": "أصف أحجار الدومينو…",
+  "Link": "رابط",
+  "Link URL": "رابط الموقع",
+  "Loading earlier messages": "أحمّل الرسائل الأقدم",
+  "Loading emoji…": "أحمّل الرموز…",
+  "Loading preview": "أحمّل المعاينة",
+  "Loading scheduled tasks…": "أحمّل المهام المجدولة…",
+  "Loading…": "أحمّل…",
+  "Local and private network addresses are not allowed.": "عناوين الشبكة المحلية والخاصة غير مسموحة.",
+  "Local setup is unavailable.": "الإعداد المحلي غير متاح.",
+  "Local setup is unavailable. Update Nod, then try again.": "الإعداد المحلي غير متاح. حدّث Nod ثم حاول مرة أخرى.",
+  "Looking under the hood…": "أفتح الغطاء وأنظر…",
+  "Manage": "إدارة",
+  "Manage my calendar": "إدارة تقويمي",
+  "Manager or executive": "مدير أو تنفيذي",
+  "Mapping it out…": "أرسم الخريطة…",
+  "Markdown file": "ملف Markdown",
+  "May have run": "قد يكون نُفّذ",
+  "Message": "رسالة",
+  "Message Nod…": "رسالة إلى Nod…",
+  "Message actions": "إجراءات الرسالة",
+  "Message attachments": "مرفقات الرسالة",
+  "Message copied": "نُسخت الرسالة",
+  "Message history did not advance.": "لم يتقدم سجل الرسائل.",
+  "Microphone": "الميكروفون",
+  "Microphone input level": "مستوى إدخال الميكروفون",
+  "Microphones could not be listed. Try again.": "تعذّر عرض الميكروفونات. حاول مرة أخرى.",
+  "Monday": "الاثنين",
+  "More file actions": "مزيد من إجراءات الملف",
+  "More message actions": "مزيد من إجراءات الرسالة",
+  "More than 1,000": "أكثر من 1,000",
+  "More than one payment needs a security code. Reply to the payment request you want to complete.": "أكثر من عملية دفع تحتاج رمز أمان. ردّ على طلب الدفع الذي تريد إتمامه.",
+  "Mostly personal life": "حياتي الشخصية غالباً",
+  "Mostly work": "العمل غالباً",
+  "Needs you": "تحتاجك",
+  "Needs you:": "يحتاجك:",
+  "New messages": "رسائل جديدة",
+  "New nod": "nod جديد",
+  "New payment card": "بطاقة دفع جديدة",
+  "No audio was recorded.": "لم يُسجَّل صوت.",
+  "No audio was recorded. Check your microphone and try again.": "لم يُسجَّل صوت. تحقق من الميكروفون وحاول مرة أخرى.",
+  "No connections": "لا وصلات",
+  "No job yet": "لا وظيفة بعد",
+  "No messages yet": "لا رسائل بعد",
+  "No quota for this model": "لا حصة لهذا الموديل",
+  "No tasks yet": "لا مهام بعد",
+  "Nod can’t run them while it’s asleep or off.": "لا يستطيع Nod تشغيلها وهو نائم أو مغلق.",
+  "Nod can’t run them while it’s asleep or off. Let Nod open at login and keep this computer awake when plugged in?": "لا يستطيع Nod تشغيلها وهو نائم أو مغلق. أتسمح لـNod بالفتح عند تسجيل الدخول وإبقاء هذا الجهاز مستيقظاً أثناء التوصيل بالكهرباء؟",
+  "Nod could not finish device setup. Try again.": "لم يتمكن Nod من إكمال إعداد الجهاز. حاول مرة أخرى.",
+  "Nod could not load the file controls.": "لم يتمكن Nod من تحميل أدوات الملف.",
+  "Nod could not load the file preview.": "لم يتمكن Nod من تحميل معاينة الملف.",
+  "Nod could not load the visual. Reload Nod to try again.": "لم يتمكن Nod من تحميل العرض. أعد تحميل Nod للمحاولة.",
+  "Nod keeps it awake while it’s plugged in, but can’t run them while it’s asleep or off.": "يبقي Nod الجهاز مستيقظاً أثناء التوصيل بالكهرباء، لكنه لا يستطيع تشغيلها وهو نائم أو مغلق.",
+  "Nod reacted:": "تفاعل Nod:",
+  "Nod settings": "إعدادات Nod",
+  "Nodding along…": "أومئ بالموافقة…",
+  "Nodding thoughtfully…": "أومئ متأملاً…",
+  "Not now": "ليس الآن",
+  "Not run": "لم يُنفّذ",
+  "Not working right now": "لا أعمل حالياً",
+  "Nothing running": "لا شيء يعمل الآن",
+  "Nudging the pieces…": "أدفع القطع برفق…",
+  "Oiling the cogs…": "أزيّت التروس…",
+  "One time": "مرة واحدة",
+  "Only public http and https websites are allowed.": "يُسمح فقط بمواقع http و https العامة.",
+  "Only the first sheet was converted": "حُوّلت الورقة الأولى فقط",
+  "Only the start is shown. The rest is included too.": "المعروض البداية فقط، والباقي مشمول أيضاً.",
+  "Open": "فتح",
+  "Open Telegram": "فتح Telegram",
+  "Open Vault": "فتح الخزنة",
+  "Open in gallery": "فتح في المعرض",
+  "Open sign-in": "فتح تسجيل الدخول",
+  "Opening sign-in…": "أفتح تسجيل الدخول…",
+  "Operated by": "تُشغّله",
+  "Out of credits": "نفدت الأرصدة",
+  "Overlaps another item.": "يتداخل مع عنصر آخر.",
+  "Pause recording": "إيقاف التسجيل مؤقتاً",
+  "Paused": "متوقفة مؤقتاً",
+  "Per-minute quota reached": "بلغت حصة الدقيقة",
+  "Pick one or more": "اختر واحداً أو أكثر",
+  "Picking a path…": "أختار الطريق…",
+  "Plan your time and follow meeting changes.": "خطّط وقتك وتابع تغييرات الاجتماعات.",
+  "Play recording": "تشغيل التسجيل",
+  "Plugging in…": "أوصّل الأسلاك…",
+  "Polishing the plan…": "أصقل الخطة…",
+  "Prep my meetings and day": "تحضير اجتماعاتي ويومي",
+  "Preparing audio messages": "أجهّز الرسائل الصوتية",
+  "Preparing audio…": "أجهّز الصوت…",
+  "Preparing recording": "أجهّز التسجيل",
+  "Preparing your browser…": "أجهّز متصفحك…",
+  "Preparing your database…": "أجهّز قاعدة بياناتك…",
+  "Preparing your workspace…": "أجهّز مساحة عملك…",
+  "Press and hold to record Right-click for microphone settings": "اضغط مع الاستمرار للتسجيل. زر يمين الفأرة لإعدادات الميكروفون",
+  "Preview recording": "استعراض التسجيل",
+  "Preview unavailable": "المعاينة غير متاحة",
+  "Preview unavailable. You can still send this recording.": "الاستعراض غير متاح، لكن يمكنك إرسال هذا التسجيل.",
+  "Print": "طباعة",
+  "Private or loopback IP addresses are not allowed.": "عناوين IP الخاصة أو المحلية غير مسموحة.",
+  "Private or loopback IPv6 addresses are not allowed.": "عناوين IPv6 الخاصة أو المحلية غير مسموحة.",
+  "Private payment": "دفع خاص",
+  "Product or design": "منتج أو تصميم",
+  "Provider details": "تفاصيل المزوّد",
+  "Pulling together a few ideas to get started": "أجمع بعض الأفكار للبداية",
+  "Putting two and two together…": "أجمع اثنين واثنين…",
+  "Queued": "في الانتظار",
+  "Rate limit reached": "بلغت حد المعدل",
+  "React": "تفاعل",
+  "React to message": "تفاعل مع الرسالة",
+  "Read and update your spreadsheets.": "اقرأ جداولك وحدّثها.",
+  "Read email and plan your calendar.": "اقرأ البريد وخطّط تقويمك.",
+  "Reading between the lines…": "أقرأ بين السطور…",
+  "Recent completed activity": "آخر ما أُنجز",
+  "Reconnect": "إعادة الربط",
+  "Reconnect it or update its key.": "أعد ربطه أو حدّث مفتاحه.",
+  "Reconnect your model to keep chatting": "أعد ربط الموديل لمتابعة المحادثة",
+  "Record again": "سجّل مرة أخرى",
+  "Record an audio message": "سجّل رسالة صوتية",
+  "Recording duration": "مدة التسجيل",
+  "Recording stopped at 5 minutes. Listen before sending.": "توقف التسجيل عند ٥ دقائق. استمع قبل الإرسال.",
+  "Recording stopped unexpectedly. Try recording it again.": "توقف التسجيل بشكل غير متوقع. سجّله مرة أخرى.",
+  "Removal needs retry": "الإزالة تحتاج إعادة محاولة",
+  "Remove": "إزالة",
+  "Remove link": "إزالة الرابط",
+  "Remove your": "أزل",
+  "Removed": "أُزيل",
+  "Removing…": "أزيل…",
+  "Repeats": "التكرار",
+  "Reply": "رد",
+  "Reply to continue this task.": "ردّ لمتابعة هذه المهمة.",
+  "Reply to message": "ردّ على الرسالة",
+  "Reply to selection": "ردّ على المحدد",
+  "Replying to": "ردّاً على",
+  "Report bug": "الإبلاغ عن مشكلة",
+  "Request sent": "أُرسل الطلب",
+  "Research things for me": "البحث في الأمور لي",
+  "Resize sidebar": "تغيير حجم الشريط الجانبي",
+  "Restart Nod to try setting up your workspace again.": "أعد تشغيل Nod لمحاولة إعداد مساحة عملك مرة أخرى.",
+  "Restart chat": "إعادة تشغيل المحادثة",
+  "Restarting…": "جارٍ إعادة التشغيل…",
+  "Retry": "إعادة المحاولة",
+  "Retry reply availability": "أعد التحقق من إمكانية الرد",
+  "Return to chat to continue. Each payment still needs your approval.": "ارجع إلى المحادثة للمتابعة. كل عملية دفع تحتاج موافقتك.",
+  "Return to previous position": "العودة إلى الموضع السابق",
+  "Review instruction": "مراجعة التعليمات",
+  "Right-click for microphone settings": "زر يمين الفأرة لإعدادات الميكروفون",
+  "Rolling up sleeves…": "أشمّر عن ساعديّ…",
+  "Rummaging…": "أنقّر وأبحث…",
+  "Sales, marketing or ops": "مبيعات أو تسويق أو عمليات",
+  "Saturday": "السبت",
+  "Save": "حفظ",
+  "Save to Downloads": "حفظ في التنزيلات",
+  "Saved to Downloads": "حُفظ في التنزيلات",
+  "Schedules": "الجدولات",
+  "Schedules run on this computer": "الجدولات تعمل على هذا الجهاز",
+  "Search chat": "بحث في المحادثة",
+  "Search commands": "بحث في الأوامر",
+  "Search messages": "بحث في الرسائل",
+  "Security code sent securely.": "أُرسل رمز الأمان بشكل آمن.",
+  "See all": "عرض الكل",
+  "See schedule": "عرض الجدولة",
+  "See schedules": "عرض الجدولات",
+  "Self-transfer": "تحويل ذاتي",
+  "Self-transfer unknown": "تحويل ذاتي غير معروف",
+  "Send": "إرسال",
+  "Send /clear as a text message without attachments or a recording.": "أرسل ‎/clear كرسالة نصية بدون مرفقات أو تسجيل.",
+  "Send audio message": "أرسل رسالة صوتية",
+  "Send it": "أرسله",
+  "Send message": "أرسل الرسالة",
+  "Send the 3- or 4-digit code from your card by itself in the message box.": "أرسل رمز البطاقة المكوّن من ٣ أو ٤ أرقام وحده في صندوق الرسالة.",
+  "Send the security code by itself, without attachments.": "أرسل رمز الأمان وحده، بدون مرفقات.",
+  "Send your answer from the composer to include your edits.": "أرسل إجابتك من صندوق الكتابة لتُحفظ تعديلاتك.",
+  "Sending audio": "أرسل التسجيل",
+  "Sending…": "أرسل…",
+  "Set up": "إعداد",
+  "Settings": "الإعدادات",
+  "Shorten the conversation or choose a model with a higher tokens-per-minute limit.": "اختصّر المحادثة أو اختر موديلاً بحد رموز في الدقيقة أعلى.",
+  "Shorten the conversation, or choose a model with a higher limit.": "اختصّر المحادثة، أو اختر موديلاً بحد أعلى.",
+  "Show": "إظهار",
+  "Show all": "إظهار الكل",
+  "Show in folder": "إظهار في المجلد",
+  "Show trace": "عرض التتبع",
+  "Shuffling the deck…": "أخلط الأوراق…",
+  "Sidebar": "الشريط الجانبي",
+  "Sign-in cancelled. You can try again.": "أُلغي تسجيل الدخول. يمكنك المحاولة مرة أخرى.",
+  "Sign-in or key rejected": "رُفض تسجيل الدخول أو المفتاح",
+  "Sign-in required": "تسجيل الدخول مطلوب",
+  "Single-label internal hostnames are not allowed.": "أسماء المضيفين الداخلية المفردة غير مسموحة.",
+  "Sketching a plan…": "أرسم الخطة…",
+  "Skip this step": "تخطَّ هذه الخطوة",
+  "Something went wrong. Try again.": "حدث خطأ ما. حاول مرة أخرى.",
+  "Sorting the pile…": "أرتّب الكومة…",
+  "Squinting at the details…": "أدقّق في التفاصيل…",
+  "Start again": "ابدأ من جديد",
+  "Starting your private computer…": "أشغّل حاسبك الخاص…",
+  "Stay on top of email and Slack": "متابعة البريد وSlack",
+  "Stop all work": "أوقف كل العمل",
+  "Stop and preview recording": "أوقف واستعرض التسجيل",
+  "Stop the task": "أوقف المهمة",
+  "Stopped": "متوقفة",
+  "Stopping…": "أوقفها…",
+  "Stops its chat and work, and deletes its schedules. Its files and the notes it saved stay.": "يوقف محادثته وعمله، ويحذف جدولاته. ملفاته والملاحظات التي حفظها تبقى.",
+  "Student": "طالب",
+  "Sunday": "الأحد",
+  "System default": "الافتراضي في النظام",
+  "Take care of recurring tasks": "إنجاز المهام المتكررة",
+  "Task stopped": "أُوقفت المهمة",
+  "Tasks": "المهام",
+  "Technical stop": "توقف فني",
+  "Technical stop details not provided": "تفاصيل التوقف الفني غير متوفرة",
+  "Tell us what’s working, what went wrong, or what you’d like to see. We read every message.": "أخبرنا بما يعمل، وما لم يعمل، وما تود رؤيته. نقرأ كل رسالة.",
+  "The URL has no host.": "الرابط لا يحتوي على مضيف.",
+  "The account changed.": "تغيّر الحساب.",
+  "The app": "التطبيق",
+  "The browser view could not connect.": "تعذّر اتصال عرض المتصفح.",
+  "The file could not be read (": "تعذّرت قراءة الملف (",
+  "The file is too large to preview.": "الملف كبير جداً للمعاينة.",
+  "The image could not be copied.": "تعذّر نسخ الصورة.",
+  "The message could not be confirmed. Try sending it again.": "لم أتأكد من إرسال الرسالة. جرّب إرسالها مرة أخرى.",
+  "The message could not be copied.": "تعذّر نسخ الرسالة.",
+  "The model provider": "مزوّد الموديل",
+  "The model provider's": "مزوّد الموديل",
+  "The previous reply may have been sent. Check this chat before sending a new message.": "قد يكون الرد السابق أُرسل. تحقق من المحادثة قبل إرسال رسالة جديدة.",
+  "The provider's retry delay is": "مهلة إعادة المحاولة عند المزوّد",
+  "The read position is invalid.": "موضع القراءة غير صحيح.",
+  "The recording could not be saved. Try recording it again.": "تعذّر حفظ التسجيل. سجّله مرة أخرى.",
+  "The recording could not start. Check your microphone and try again.": "تعذّر بدء التسجيل. تحقق من الميكروفون وحاول مرة أخرى.",
+  "The recording is too large. Try a shorter message.": "التسجيل كبير جداً. جرّب رسالة أقصر.",
+  "The reply changed while sending. Try again.": "تغيّر الرد أثناء الإرسال. حاول مرة أخرى.",
+  "The reply is unavailable in this conversation.": "الرد غير متاح في هذه المحادثة.",
+  "The request could not be completed (HTTP": "تعذّر إكمال الطلب (HTTP",
+  "The request was over": "كان الطلب فوق",
+  "The result could not be confirmed. Check the payment before trying again.": "لم أتأكد من النتيجة. تحقق من عملية الدفع قبل المحاولة مرة أخرى.",
+  "The saved read state could not be read.": "تعذّرت قراءة حالة القراءة المحفوظة.",
+  "The security code could not be confirmed. Check the payment request and try again.": "لم أتأكد من رمز الأمان. تحقق من طلب الدفع وحاول مرة أخرى.",
+  "The sign-in address could not be verified.": "تعذّر التحقق من عنوان تسجيل الدخول.",
+  "This account has no quota for this model. Check its access or choose another model.": "لا حصة لهذا الحساب على هذا الموديل. تحقق من وصوله أو اختر موديلاً آخر.",
+  "This account is out of credits. Add credits with the provider or choose another connection.": "نفدت أرصدة هذا الحساب. أضف رصيداً من المزوّد أو اختر اتصالاً آخر.",
+  "This browser cannot record audio": "هذا المتصفح لا يستطيع التسجيل الصوتي",
+  "This browser cannot record audio. Try another browser.": "هذا المتصفح لا يستطيع التسجيل الصوتي. جرّب متصفحاً آخر.",
+  "This can no longer be answered here.": "لم يعد بالإمكان الإجابة هنا.",
+  "This chat needs a restart. Your messages, files and tasks stay.": "هذه المحادثة تحتاج إعادة تشغيل. رسائلك وملفاتك ومهامك تبقى.",
+  "This choice is no longer available.": "هذا الخيار لم يعد متاحاً.",
+  "This connection reached its limit of": "بلغ هذا الاتصال حده",
+  "This desktop connection is not supported. Update Nod, then try again.": "اتصال سطح المكتب هذا غير مدعوم. حدّث Nod ثم حاول مرة أخرى.",
+  "This file action needs the desktop app.": "هذا الإجراء على الملف يحتاج تطبيق سطح المكتب.",
+  "This file is too large to convert. Files up to 4 MB can be converted.": "هذا الملف كبير جداً للتحويل. يمكن تحويل ملفات حتى 4 ميغابايت.",
+  "This image is unavailable.": "هذه الصورة غير متاحة.",
+  "This message is over the": "هذه الرسالة تتجاوز",
+  "This message was cancelled when the chat was cleared.": "أُلغيت هذه الرسالة عند مسح المحادثة.",
+  "This sign-in link is no longer active. Try again with a new window.": "رابط تسجيل الدخول لم يعد فعّالاً. حاول مرة أخرى بنافذة جديدة.",
+  "This spreadsheet has no sheets to convert.": "هذا الجدول لا يحتوي أوراقاً للتحويل.",
+  "This spreadsheet is too large to convert.": "هذا الجدول كبير جداً للتحويل.",
+  "This task failed. Reply to continue, or stop the task.": "فشلت هذه المهمة. ردّ للمتابعة، أو أوقف المهمة.",
+  "This time does not exist because the clocks change. Choose another time.": "هذا الوقت غير موجود بسبب تغيير الساعة. اختر وقتاً آخر.",
+  "This time occurs twice because the clocks change. Choose another time.": "هذا الوقت يتكرر مرتين بسبب تغيير الساعة. اختر وقتاً آخر.",
+  "Thursday": "الخميس",
+  "Time unavailable": "الوقت غير متاح",
+  "Time zone not provided": "المنطقة الزمنية غير محددة",
+  "Tokens-per-minute limit exceeded": "تجاوزت حد الرموز في الدقيقة",
+  "Tracing the flow…": "أتتبع المسار…",
+  "Try again": "حاول مرة أخرى",
+  "Try again in": "حاول مرة أخرى بعد",
+  "Try again later, or choose another model.": "حاول لاحقاً، أو اختر موديلاً آخر.",
+  "Tuesday": "الثلاثاء",
+  "Tuning in…": "أضبط التردد…",
+  "Turn on": "تشغيل",
+  "Turning it over…": "أقلّبه من كل جهة…",
+  "Type or paste a link": "اكتب رابطاً أو الصقه",
+  "Type your own answer": "اكتب إجابتك",
+  "United Arab Emirates": "الإمارات العربية المتحدة",
+  "Unknown error": "خطأ غير معروف",
+  "Unread": "غير مقروءة",
+  "Untangling the wires…": "أفكّ تشابك الأسلاك…",
+  "Untying knots…": "أفكّ العقد…",
+  "Update Nod to": "حدّث Nod إلى",
+  "Upload failed": "فشل الرفع",
+  "Uploading": "جارٍ الرفع",
+  "Uploading…": "جارٍ الرفع…",
+  "Usage": "الاستخدام",
+  "Use": "استخدام",
+  "Using": "أستخدم",
+  "Vault": "الخزنة",
+  "Video": "فيديو",
+  "View": "عرض",
+  "Voice message.": "رسالة صوتية.",
+  "Wait a minute and try again, shorten the conversation, or choose another model.": "انتظر دقيقة وحاول مرة أخرى، أو اختصر المحادثة، أو اختر موديلاً آخر.",
+  "Wait a moment and try again, or choose another model.": "انتظر قليلاً وحاول مرة أخرى، أو اختر موديلاً آخر.",
+  "Wait and try again, shorten the conversation, or choose another model.": "انتظر وحاول مرة أخرى، أو اختصر المحادثة، أو اختر موديلاً آخر.",
+  "Wait for your settings to finish saving.": "انتظر حتى تُحفظ إعداداتك.",
+  "Waiting": "بالانتظار",
+  "Waiting for": "بانتظار",
+  "Waiting for a security code": "بانتظار رمز أمان",
+  "Waiting for microphone": "بانتظار الميكروفون",
+  "Waiting for microphone…": "بانتظار الميكروفون…",
+  "Waiting for permission…": "بانتظار الإذن…",
+  "Waiting for sign-in…": "بانتظار تسجيل الدخول…",
+  "Waiting for you": "بانتظارك",
+  "Waiting to upload": "بانتظار الرفع",
+  "Waiting…": "بانتظار…",
+  "Warming up the gears…": "أُسخّن التروس…",
+  "Website addresses cannot contain embedded credentials.": "عناوين المواقع لا يمكن أن تحتوي على بيانات دخول مضمّنة.",
+  "Wednesday": "الأربعاء",
+  "Weighing it up…": "أوازن الخيارات…",
+  "What should I help with most?": "بماذا أساعدك أكثر؟",
+  "What’s on your mind?": "ما الذي في بالك؟",
+  "Wiring it up…": "أوصّل التوصيلات…",
+  "Work with your notes and documents.": "اعمل على ملاحظاتك ومستنداتك.",
+  "Workflowing…": "أرتّب سير العمل…",
+  "Working": "تعمل الآن",
+  "Working…": "أعمل…",
+  "You": "أنت",
+  "You also get email from": "تصلك أيضاً رسائل من",
+  "You approved it": "أنت وافقت عليه",
+  "You approved this schedule": "أنت وافقت على هذه الجدولة",
+  "You asked for it": "أنت طلبته",
+  "You reached your": "وصلت إلى",
+  "You said": "أنت قلت",
+  "You:": "أنت:",
+  "Your answer": "إجابتك",
+  "Your answer could not be sent. Try again.": "تعذّر إرسال إجابتك. حاول مرة أخرى.",
+  "Your choice could not be sent. Try again.": "تعذّر إرسال اختيارك. حاول مرة أخرى.",
+  "Your main assistant": "مساعدك الرئيسي",
+  "Your microphone is unavailable. Check that another app is not using it, then try again.": "الميكروفون غير متاح. تأكد أن تطبيقاً آخر لا يستخدمه، ثم حاول مرة أخرى.",
+  "Your model connection needs attention:": "اتصالك بالموديل يحتاج انتباهك:",
+  "Your model’s last request failed.": "فشل آخر طلب للموديل.",
+  "Your reaction:": "تفاعلك:",
+  "Your recording could not be prepared. Send to try again, or record a new message.": "تعذّر تجهيز التسجيل. أرسل للمحاولة مرة أخرى، أو سجّل رسالة جديدة.",
+  "Your rule says": "قاعدتك تقول",
+  "Your schedule says": "جدولتك تقول",
+  "Your standing instruction says": "تعليماتك الدائمة تقول",
+  "and I can help with what happens there too.": "وأستطيع المساعدة في ما يحدث هناك أيضاً.",
+  "choose a Runtime pack": "اختر حزمة Runtime",
+  "didn’t connect. Try again with a new sign-in window.": "لم يتصل. حاول مرة أخرى بنافذة تسجيل دخول جديدة.",
+  "from here.": "من هنا.",
+  "install WSL": "تثبيت WSL",
+  "is responding": "يرد الآن",
+  "is running": "قيد التشغيل",
+  "monthly spending limit. Raise or remove it in": "من حد الإنفاق الشهري. ارفعه أو أزله من",
+  "needs you": "يحتاجك",
+  "tasks running": "مهام قيد التشغيل",
+  "· next": "· التالي"
+ },
+ "patterns": [
+  [
+   "Send another message to {}…",
+   "أرسل رسالة أخرى إلى {0}…"
+  ],
+  [
+   "{} must be {} MB or smaller. The other files were kept.",
+   "{0} يجب أن يكون حجمه {1} ميغابايت أو أقل. تم الاحتفاظ بالملفات الأخرى."
+  ],
+  [
+   "{} connection cancelled. Try again in chat.",
+   "{0}: أُلغي الاتصال. حاول مرة أخرى من المحادثة."
+  ],
+  [
+   "{} could not connect. Try again in chat.",
+   "{0}: تعذّر الاتصال. حاول مرة أخرى من المحادثة."
+  ],
+  [
+   "{} connected.",
+   "تم ربط {0}."
+  ],
+  [
+   "Your model connection needs attention: {}.",
+   "اتصالك بالموديل يحتاج انتباهك: {0}."
+  ],
+  [
+   "Your model connection needs attention: {}",
+   "اتصالك بالموديل يحتاج انتباهك: {0}"
+  ],
+  [
+   "Return for a new line or list item. Use the send button{} to send.",
+   "ارجع لسطر جديد أو عنصر في القائمة. استخدم زر الإرسال{0} للإرسال."
+  ],
+  [
+   "{} is running",
+   "{0} قيد التشغيل"
+  ],
+  [
+   "{} needs you",
+   "{0} يحتاجك"
+  ],
+  [
+   "{} need you",
+   "{0} تحتاجك"
+  ],
+  [
+   "{} tasks running",
+   "{0} مهام قيد التشغيل"
+  ],
+  [
+   "{} is responding",
+   "{0} يرد الآن"
+  ],
+  [
+   "{} · next {}",
+   "{0} · التالي {1}"
+  ],
+  [
+   "Every {}",
+   "كل {0}"
+  ],
+  [
+   "Every {} hours",
+   "كل {0} ساعات"
+  ],
+  [
+   "Every {} minutes",
+   "كل {0} دقيقة"
+  ],
+  [
+   "Every hour at :{}",
+   "كل ساعة عند :{0}"
+  ],
+  [
+   "Day {} of {}",
+   "يوم {0} من {1}"
+  ],
+  [
+   "From: {}",
+   "من: {0}"
+  ],
+  [
+   "Subject: {}",
+   "الموضوع: {0}"
+  ],
+  [
+   "Attachments: {}",
+   "المرفقات: {0}"
+  ],
+  [
+   "Image: {}",
+   "صورة: {0}"
+  ],
+  [
+   "Message {}",
+   "رسالة {0}"
+  ],
+  [
+   "Message {}…",
+   "رسالة {0}…"
+  ],
+  [
+   "Microphone {}",
+   "الميكروفون {0}"
+  ],
+  [
+   "Needs you: {}",
+   "يحتاجك: {0}"
+  ],
+  [
+   "Nod reacted: {}",
+   "تفاعل Nod: {0}"
+  ],
+  [
+   "Open {}",
+   "فتح {0}"
+  ],
+  [
+   "Open {} in gallery",
+   "فتح {0} في المعرض"
+  ],
+  [
+   "Download {}",
+   "تنزيل {0}"
+  ],
+  [
+   "Save {}",
+   "حفظ {0}"
+  ],
+  [
+   "Remove {}",
+   "إزالة {0}"
+  ],
+  [
+   "Removed {}",
+   "أُزيل {0}"
+  ],
+  [
+   "Remove your {} reaction",
+   "أزل تفاعلك {0}"
+  ],
+  [
+   "Your reaction: {}. Click to remove",
+   "تفاعلك: {0}. اضغط للإزالة"
+  ],
+  [
+   "Use {} in message",
+   "استخدام {0} في الرسالة"
+  ],
+  [
+   "Using {}",
+   "أستخدم {0}"
+  ],
+  [
+   "Waiting for {}",
+   "بانتظار {0}"
+  ],
+  [
+   "Copy image {}",
+   "نسخ الصورة {0}"
+  ],
+  [
+   "File actions for {}",
+   "إجراءات الملف لـ{0}"
+  ],
+  [
+   "Attach these files again: {}",
+   "أرفق هذه الملفات مرة أخرى: {0}"
+  ],
+  [
+   "Browser screenshot: {}",
+   "لقطة شاشة من المتصفح: {0}"
+  ],
+  [
+   "Voice message.{}",
+   "رسالة صوتية.{0}"
+  ],
+  [
+   "Preparing audio messages{}",
+   "أجهّز الرسائل الصوتية{0}"
+  ],
+  [
+   "{} Right-click for microphone settings",
+   "{0} زر يمين الفأرة لإعدادات الميكروفون"
+  ],
+  [
+   "{} account",
+   "حساب {0}"
+  ],
+  [
+   "{} daily limit was reached.",
+   "بلغت الحد اليومي لـ{0}."
+  ],
+  [
+   "{} has no quota for this model.",
+   "لا حصة لـ{0} على هذا الموديل."
+  ],
+  [
+   "{} is out of credits.",
+   "نفدت أرصدة {0}."
+  ],
+  [
+   "{} limit of {} per minute was reached.",
+   "بلغ حد {0} البالغ {1} في الدقيقة."
+  ],
+  [
+   "{} rate limit was hit.",
+   "بلغ {0} حد المعدل."
+  ],
+  [
+   "{} rejected the sign-in or key.",
+   "{0} رفض تسجيل الدخول أو المفتاح."
+  ],
+  [
+   "{} failed",
+   "فشل {0}"
+  ],
+  [
+   "{} file",
+   "ملف {0}"
+  ],
+  [
+   "{} min",
+   "{0} دقيقة"
+  ],
+  [
+   "{} options",
+   "{0} خيارات"
+  ],
+  [
+   "{} selected",
+   "تم اختيار {0}"
+  ],
+  [
+   "{} settings",
+   "إعدادات {0}"
+  ],
+  [
+   "{} · {} bytes",
+   "{0} · {1} بايت"
+  ],
+  [
+   "{}. Show tasks",
+   "{0}. عرض المهام"
+  ],
+  [
+   "{} can do something for you every day or week.",
+   "{0} يمكنه أن يفعل شيئاً لك كل يوم أو أسبوع."
+  ],
+  [
+   "Bigger jobs like research or a booking run here while you chat. {} asks when it needs you.",
+   "المهام الأكبر مثل البحث أو الحجز تعمل هنا أثناء محادثتك. {0} يسأل عندما يحتاجك."
+  ],
+  [
+   "Connect {}",
+   "ربط {0}"
+  ],
+  [
+   "Connect {} and I can help with what happens there too.",
+   "اربط {0} وأستطيع المساعدة في ما يحدث هناك أيضاً."
+  ],
+  [
+   "Connect in Apps: {}",
+   "الربط من التطبيقات: {0}"
+  ],
+  [
+   "You also get email from {}. {}",
+   "تصلك أيضاً رسائل من {0}. {1}"
+  ],
+  [
+   "You said {}",
+   "أنت قلت {0}"
+  ],
+  [
+   "Your rule says {}",
+   "قاعدتك تقول {0}"
+  ],
+  [
+   "Your schedule says {}",
+   "جدولتك تقول {0}"
+  ],
+  [
+   "Your standing instruction says {}",
+   "تعليماتك الدائمة تقول {0}"
+  ],
+  [
+   "You: {}",
+   "أنت: {0}"
+  ],
+  [
+   "via {}",
+   "عبر {0}"
+  ],
+  [
+   "The file could not be read ({}).",
+   "تعذّرت قراءة الملف ({0})."
+  ],
+  [
+   "The request could not be completed (HTTP {}).",
+   "تعذّر إكمال الطلب (HTTP {0})."
+  ],
+  [
+   "The provider's retry delay is {}.",
+   "مهلة إعادة المحاولة عند المزوّد {0}."
+  ],
+  [
+   "The provider's retry delay is {}. Check its daily limit or choose another model.",
+   "مهلة إعادة المحاولة عند المزوّد {0}. تحقق من حده اليومي أو اختر موديلاً آخر."
+  ],
+  [
+   "The request was over {} tokens-per-minute limit.",
+   "كان الطلب فوق حد {0} رمز في الدقيقة."
+  ],
+  [
+   "This connection reached its limit of {} per minute.{} Wait and try again, shorten the conversation, or choose another model.",
+   "بلغ هذا الاتصال حده {0} في الدقيقة.{1} انتظر وحاول مرة أخرى، أو اختصر المحادثة، أو اختر موديلاً آخر."
+  ],
+  [
+   "This message is over the {}-character limit. Shorten it or attach the content as a file.",
+   "هذه الرسالة تتجاوز حد {0} حرفاً. اختصرها أو أرفق المحتوى كملف."
+  ],
+  [
+   "Try again in {}, or choose another model.",
+   "حاول مرة أخرى بعد {0}، أو اختر موديلاً آخر."
+  ],
+  [
+   "Try again in {}, shorten the conversation, or choose another model.",
+   "حاول مرة أخرى بعد {0}، أو اختصر المحادثة، أو اختر موديلاً آخر."
+  ],
+  [
+   "Update Nod to {} from here.",
+   "حدّث Nod إلى {0} من هنا."
+  ],
+  [
+   "View {} {} of {}",
+   "عرض {0} {1} من {2}"
+  ],
+  [
+   "Rating: {}/{}",
+   "التقييم: {0}/{1}"
+  ],
+  [
+   "Coverage: {} · {}",
+   "التغطية: {0} · {1}"
+  ],
+  [
+   "Booking reference: {}",
+   "رقم الحجز: {0}"
+  ],
+  [
+   "Operated by {}",
+   "تُشغّله {0}"
+  ],
+  [
+   "Terminal {}",
+   "صالة {0}"
+  ],
+  [
+   "Change at {}",
+   "تبديل في {0}"
+  ],
+  [
+   "Airport change at {}",
+   "تغيير مطار في {0}"
+  ],
+  [
+   "Airport change: {}",
+   "تغيير مطار: {0}"
+  ],
+  [
+   "Self-transfer at {}",
+   "تحويل ذاتي في {0}"
+  ],
+  [
+   "Self-transfer: {}",
+   "تحويل ذاتي: {0}"
+  ],
+  [
+   "Technical stop {}",
+   "توقف فني {0}"
+  ],
+  [
+   "Technical stop: {}",
+   "توقف فني: {0}"
+  ],
+  [
+   "Row {}: {}",
+   "صف {0}: {1}"
+  ],
+  [
+   "“{}” {}. You don't need to do anything.",
+   "«{0}» {1}. لا تحتاج لفعل أي شيء."
+  ],
+  [
+   "{} didn’t confirm it, and Nod won’t retry it. Check {} before trying again.",
+   "{0} لم يتأكد تنفيذه، ولن يعيد Nod المحاولة. تحقق من {1} قبل المحاولة مرة أخرى."
+  ]
+ ]
+}

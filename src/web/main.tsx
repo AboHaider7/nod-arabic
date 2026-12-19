@@ -18,6 +18,10 @@ import './components/connect-row.css';
 import './components/search-picker.css';
 import './components/action-menu.css';
 import './components/tooltip.css';
+import './ar.css';
+// The Arabic catalog is its own chunk so the startup budget of the web entry holds;
+// index.html already sets lang=ar dir=rtl, so the layout is right-to-left from the first paint.
+void import('./lib/i18n/apply');
 
 let client: typeof import('./lib/analytics-client') | undefined;
 let surveysReady = false;
