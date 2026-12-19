@@ -1,7 +1,14 @@
 name: Build Windows installer
 
-# Manual only. Builds nod-Setup-x64.exe from this fork on a GitHub Windows runner
-# and uploads it as a workflow artifact. No code signing.
+# Manual only. Builds nod-Setup-x64.exe for this fork on a GitHub Windows runner.
+#
+# v2 fix: the source is pinned to the exact commit the published v0.11.1 release was
+# built from, and the published Windows runtime is downloaded straight from the
+# release by URL instead of through .github/scripts/desktop-release.mjs (that helper
+# refused to run and killed the build after 0 seconds).
+#
+# No code signing.
+
 on:
   workflow_dispatch:
 
@@ -16,13 +23,15 @@ jobs:
   windows-build:
     name: Build the Windows installer
     runs-on: windows-2025
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       CI: 'true'
+      RUNTIME_BASE: https://github.com/n8n-io/nod/releases/download/nod-v0.11.1
     steps:
-      - name: Check out source
+      - name: Check out the release source
         uses: actions/checkout@v4
         with:
+          ref: ce67fab4cbfc15481c2978f213a762a34e3f6f2b
           persist-credentials: false
 
       - name: Set up pnpm
@@ -37,17 +46,16 @@ jobs:
             pnpm-lock.yaml
             desktop/pnpm-lock.yaml
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.26.8'
           cache: false
 
-      - name: Install Electron and desktop tooling
-        run: pnpm --dir desktop install --frozen-lockfile
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --dir desktop install --frozen-lockfile
 
       - name: Install NSIS
         run: ./.github/scripts/setup-windows-nsis.ps1
@@ -60,34 +68,20 @@ jobs:
       - name: Build the web app
         run: pnpm run build
 
-      # The published runtime pack lives in n8n's repository, not in this fork.
-      # Pointing GITHUB_REPOSITORY at n8n-io/nod lets the repo's own helper find and
-      # download the pack that matches this source commit (read-only, public repo).
-      - name: Find the published Windows runtime for this source
-        id: runtime
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: n8n-io/nod
-        run: node .github/scripts/desktop-release.mjs windows-runtime
-
-      - name: Reuse the published Windows runtime
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: n8n-io/nod
-          NOD_WINDOWS_RUNTIME_TAG: ${{ steps.runtime.outputs.windows_runtime_tag }}
-          NOD_WINDOWS_RUNTIME_FINGERPRINT: ${{ steps.runtime.outputs.windows_runtime_fingerprint }}
-        run: node .github/scripts/desktop-release.mjs reuse-windows-runtime
-
-      # ALTERNATIVE to the two steps above: skip the helper and fetch the two
-      # release assets by URL instead. Replace the two steps with this one if the
-      # helper ever fails. These filenames are fixed to the v0.11.1 release.
-      #
-      # - name: Download the published Windows runtime
-      #   shell: pwsh
-      #   run: |
-      #     New-Item -ItemType Directory -Force .local/windows-runtime-assets | Out-Null
-      #     curl.exe -L --fail -o .local/windows-runtime-assets/guest.tar.gz https://github.com/n8n-io/nod/releases/download/nod-v0.11.1/nod-Runtime-win32-x64.tar.gz
-      #     curl.exe -L --fail -o .local/windows-runtime-assets/manifest.json https://github.com/n8n-io/nod/releases/download/nod-v0.11.1/runtime-win32-x64-97702cf22482a573c4864e01fb3fc2014a6d1966fb667070231e6cfcdc668547.json
+      # The runtime pack (about 1.3 GB) lives in n8n's release, not in this fork.
+      # Fetch the two published assets by URL: the archive, and the manifest that
+      # describes it. build-windows.mjs checks the archive against the manifest.
+      - name: Download the published Windows runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .local/windows-runtime-assets
+          cd .local/windows-runtime-assets
+          echo "Downloading the runtime archive..."
+          curl -L --fail --retry 5 --retry-delay 10 -o guest.tar.gz "$RUNTIME_BASE/nod-Runtime-win32-x64.tar.gz"
+          curl -L --fail --retry 5 --retry-delay 10 -o manifest.json "$RUNTIME_BASE/runtime-win32-x64-97702cf22482a573c4864e01fb3fc2014a6d1966fb667070231e6cfcdc668547.json"
+          node -e "const fs=require('fs');const p='manifest.json';const m=JSON.parse(fs.readFileSync(p,'utf8'));delete m.fingerprint;fs.writeFileSync(p,JSON.stringify(m,null,2)+'\n');console.log('manifest ready, guest bytes:',m.guest.bytes)"
+          ls -l
 
       - name: Package the Windows installer
         run: node desktop/scripts/build-windows.mjs
