@@ -1,0 +1,12 @@
+{
+  "modules": {
+    "rtl": true,
+    "translation": true,
+    "voice": true
+  },
+  "voice": {
+    "baseUrl": "http://localhost:3900/v1",
+    "model": "tts-1",
+    "voice": "noura"
+  }
+}

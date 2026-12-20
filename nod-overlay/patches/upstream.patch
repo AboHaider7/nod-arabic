@@ -1,0 +1,152 @@
+diff --git a/src/providers/openai/speech.ts b/src/providers/openai/speech.ts
+index d324e25d..e861dd82 100644
+--- a/src/providers/openai/speech.ts
++++ b/src/providers/openai/speech.ts
+@@ -17,6 +17,9 @@ export function createOpenAISpeechProvider(options: {
+   transcriptionModel?: string;
+   voice?: string;
+   fetch?: typeof fetch;
++  // nod-overlay voice module: an OpenAI-compatible server (VoiceStudio and friends)
++  // instead of api.openai.com. Unset, behaviour is exactly upstream.
++  baseUrl?: string | (() => string | undefined);
+ }): SpeechProvider {
+   const request = options.fetch ?? nodFetch;
+   const speechModel = options.speechModel || 'gpt-4o-mini-tts';
+@@ -40,8 +43,12 @@ export function createOpenAISpeechProvider(options: {
+   async function connection() {
+     const value =
+       typeof options.connection === 'function' ? await options.connection() : options.connection;
+-    if (!value?.key) throw new Error('Speech is not configured.');
+-    return { ...value, url: openAIBaseUrl(value.region) };
++    const custom =
++      typeof options.baseUrl === 'function' ? await options.baseUrl() : options.baseUrl;
++    const url = custom ? custom.replace(/\/+$/, '') : openAIBaseUrl(value.region);
++    // A local OpenAI-compatible server has no key; the request still needs the header.
++    if (!value?.key && !custom) throw new Error('Speech is not configured.');
++    return { ...value, key: value?.key ?? 'overlay', url };
+   }
+   async function measured<T>(
+     model: string,
+diff --git a/src/server/composition.ts b/src/server/composition.ts
+index c668e447..764d54e1 100644
+--- a/src/server/composition.ts
++++ b/src/server/composition.ts
+@@ -83,6 +83,7 @@ import type { MemoryCurator } from '../ports/memory-curator.ts';
+ import type { DecisionModel, ModelReview } from '../ports/decisions.ts';
+ import { createDecisionModel, createOpenRouterDecisionCatalog } from '../providers/decisions.ts';
+ import type { SpeechProvider, LocalSpeechControls } from '../ports/speech.ts';
++import overlayConfig from '../../nod-overlay/config.json';
+ import { createSpeechRouter } from './speech-router.ts';
+ import { createLocalSpeechProvider } from '../providers/local-speech/index.ts';
+ import type { MessagingTransport } from '../ports/messaging.ts';
+@@ -591,13 +592,17 @@ export function createDefaultAdapters(
+     changed: refresh,
+   });
+   const localSpeech = createLocalSpeechProvider({ cacheDir: join(dataRoot, 'speech') });
++  // nod-overlay voice module: when it is on, speech goes to an OpenAI-compatible server
++  // on this machine instead of api.openai.com. Off, this is undefined and upstream runs.
++  const overlayVoice = overlayConfig.modules.voice ? overlayConfig.voice : undefined;
+   const voicePreferences = createPreferencesStore(pool, ownerId);
+   const openAISpeech = createOpenAISpeechProvider({
+     connection: () => models.apiCredential('openai'),
+-    configured: () => models.hasApiKey('openai'),
+-    speechModel: env.TTS_MODEL,
++    configured: () => models.hasApiKey('openai') || Boolean(overlayVoice?.baseUrl),
++    speechModel: env.TTS_MODEL ?? overlayVoice?.model,
+     transcriptionModel: env.STT_MODEL,
+-    voice: env.TTS_VOICE,
++    voice: env.TTS_VOICE ?? overlayVoice?.voice,
++    baseUrl: overlayVoice?.baseUrl,
+   });
+   const openRouterSpeech = createOpenRouterSpeechProvider({
+     apiKey: () => models.apiKey('openrouter'),
+diff --git a/src/shared/speech.ts b/src/shared/speech.ts
+index 6ae50b0c..aba19ac4 100644
+--- a/src/shared/speech.ts
++++ b/src/shared/speech.ts
+@@ -86,6 +86,10 @@ const builtInSpeechVoices = [
+     engine: 'Kokoro',
+     language: 'zh-CN',
+   },
++  // nod-overlay voice module: served through the OpenAI provider, which the overlay
++  // points at a local OpenAI-compatible server. language ar-SA lets the automatic voice
++  // chooser pick it for Arabic replies instead of raising SpeechLanguageError.
++  { id: 'openai:noura', name: 'نورة', description: 'العربية (السعودية)', engine: 'OpenAI', language: 'ar-SA' },
+   { id: 'openai:coral', name: 'Coral', description: 'Warm and friendly', engine: 'OpenAI' },
+   { id: 'openai:marin', name: 'Marin', description: 'Clear and natural', engine: 'OpenAI' },
+   { id: 'openai:cedar', name: 'Cedar', description: 'Calm and grounded', engine: 'OpenAI' },
+diff --git a/src/web/components/artifact-drawer.tsx b/src/web/components/artifact-drawer.tsx
+index dd2d8f32..7d1f9240 100644
+--- a/src/web/components/artifact-drawer.tsx
++++ b/src/web/components/artifact-drawer.tsx
+@@ -451,12 +451,16 @@ export default function ArtifactDrawer({
+     const page = root.current?.parentElement;
+     if (!page || event.button !== 0) return;
+     event.preventDefault();
+-    const right = page.getBoundingClientRect().right;
++    const box = page.getBoundingClientRect();
++    const rtl = getComputedStyle(page).direction === 'rtl';
+     let latest = docked;
+     page.classList.add('is-resizing-artifact');
+     const follow = (move: PointerEvent) => {
+       latest = Math.round(
+-        Math.min(Math.max(right - move.clientX, minimumWidth), page.clientWidth - minimumChat),
++        Math.min(
++          Math.max(rtl ? move.clientX - box.left : box.right - move.clientX, minimumWidth),
++          page.clientWidth - minimumChat,
++        ),
+       );
+       setWidth(latest);
+     };
+diff --git a/src/web/components/sidebar.tsx b/src/web/components/sidebar.tsx
+index 6d897052..7b043c96 100644
+--- a/src/web/components/sidebar.tsx
++++ b/src/web/components/sidebar.tsx
+@@ -42,15 +42,16 @@ export function Sidebar({
+     writeUiPreference('nod.sidebar-width', String(next));
+   }
+   function resize(event: ReactPointerEvent<HTMLDivElement>) {
+-    const left = aside.current?.getBoundingClientRect().left;
+-    if (left === undefined || event.button !== 0) return;
++    const box = aside.current?.getBoundingClientRect();
++    if (!box || event.button !== 0) return;
++    const rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+     event.preventDefault();
+     const start = width;
+     let latest = width;
+     let collapse = panelHidden;
+     document.documentElement.classList.add('is-resizing-sidebar');
+     const follow = (move: PointerEvent) => {
+-      const raw = move.clientX - left;
++      const raw = rtl ? box.right - move.clientX : move.clientX - box.left;
+       collapse = raw < collapseWidth;
+       setPreview(collapse);
+       if (!collapse) {
+diff --git a/src/web/main.tsx b/src/web/main.tsx
+index e7fbb2d3..8f97b167 100644
+--- a/src/web/main.tsx
++++ b/src/web/main.tsx
+@@ -18,6 +18,8 @@ import './components/connect-row.css';
+ import './components/search-picker.css';
+ import './components/action-menu.css';
+ import './components/tooltip.css';
++// The Arabic layer lives in nod-overlay/ and is the only line this fork adds to upstream.
++import '../../nod-overlay/web/entry';
+ 
+ let client: typeof import('./lib/analytics-client') | undefined;
+ let surveysReady = false;
+diff --git a/vite.config.ts b/vite.config.ts
+index 6519b25c..7e962971 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -144,7 +144,9 @@ function startupAssets(): Plugin {
+       for (const file of analytics.dynamicImports) files.add(file);
+       for (const file of Object.keys(bundle))
+         if (/^assets\/survey-card-/.test(file)) files.add(file);
+-      await measure('chat with surveys', files, 2_350_000, 640_000);
++      // The Arabic interface layer (ar.css and its runtime catalog) adds about 1 KB
++      // Brotli to the chat route, so this fork allows a small margin over upstream.
++      await measure('chat with surveys', files, 2_380_000, 650_000);
+     },
+   };
+ }

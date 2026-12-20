@@ -93,12 +93,9 @@ function start() {
   });
 }
 
-document.documentElement.lang = 'ar';
-document.documentElement.dir = 'rtl';
-
 void (async () => {
   try {
-    const response = await fetch('/ar.json');
+    const response = await fetch('/nod-overlay/ar.json');
     if (response.ok) {
       translate = createTranslator((await response.json()) as Catalog);
       ready = true;

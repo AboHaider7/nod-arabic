@@ -17,6 +17,9 @@ export function createOpenAISpeechProvider(options: {
   transcriptionModel?: string;
   voice?: string;
   fetch?: typeof fetch;
+  // nod-overlay voice module: an OpenAI-compatible server (VoiceStudio and friends)
+  // instead of api.openai.com. Unset, behaviour is exactly upstream.
+  baseUrl?: string | (() => string | undefined);
 }): SpeechProvider {
   const request = options.fetch ?? nodFetch;
   const speechModel = options.speechModel || 'gpt-4o-mini-tts';
@@ -40,8 +43,12 @@ export function createOpenAISpeechProvider(options: {
   async function connection() {
     const value =
       typeof options.connection === 'function' ? await options.connection() : options.connection;
-    if (!value?.key) throw new Error('Speech is not configured.');
-    return { ...value, url: openAIBaseUrl(value.region) };
+    const custom =
+      typeof options.baseUrl === 'function' ? await options.baseUrl() : options.baseUrl;
+    const url = custom ? custom.replace(/\/+$/, '') : openAIBaseUrl(value.region);
+    // A local OpenAI-compatible server has no key; the request still needs the header.
+    if (!value?.key && !custom) throw new Error('Speech is not configured.');
+    return { ...value, key: value?.key ?? 'overlay', url };
   }
   async function measured<T>(
     model: string,

@@ -83,6 +83,7 @@ import type { MemoryCurator } from '../ports/memory-curator.ts';
 import type { DecisionModel, ModelReview } from '../ports/decisions.ts';
 import { createDecisionModel, createOpenRouterDecisionCatalog } from '../providers/decisions.ts';
 import type { SpeechProvider, LocalSpeechControls } from '../ports/speech.ts';
+import overlayConfig from '../../nod-overlay/config.json';
 import { createSpeechRouter } from './speech-router.ts';
 import { createLocalSpeechProvider } from '../providers/local-speech/index.ts';
 import type { MessagingTransport } from '../ports/messaging.ts';
@@ -591,13 +592,17 @@ export function createDefaultAdapters(
     changed: refresh,
   });
   const localSpeech = createLocalSpeechProvider({ cacheDir: join(dataRoot, 'speech') });
+  // nod-overlay voice module: when it is on, speech goes to an OpenAI-compatible server
+  // on this machine instead of api.openai.com. Off, this is undefined and upstream runs.
+  const overlayVoice = overlayConfig.modules.voice ? overlayConfig.voice : undefined;
   const voicePreferences = createPreferencesStore(pool, ownerId);
   const openAISpeech = createOpenAISpeechProvider({
     connection: () => models.apiCredential('openai'),
-    configured: () => models.hasApiKey('openai'),
-    speechModel: env.TTS_MODEL,
+    configured: () => models.hasApiKey('openai') || Boolean(overlayVoice?.baseUrl),
+    speechModel: env.TTS_MODEL ?? overlayVoice?.model,
     transcriptionModel: env.STT_MODEL,
-    voice: env.TTS_VOICE,
+    voice: env.TTS_VOICE ?? overlayVoice?.voice,
+    baseUrl: overlayVoice?.baseUrl,
   });
   const openRouterSpeech = createOpenRouterSpeechProvider({
     apiKey: () => models.apiKey('openrouter'),
