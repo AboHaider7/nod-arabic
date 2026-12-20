@@ -86,3 +86,111 @@ html[dir='rtl'] svg > path[d='m4.637.863 4.5 4.5.635.637-.635.637-4.5 4.5-.637.6
   transform-box: fill-box;
   transform-origin: center;
 }
+
+/* ============================================================================
+   Direction of prose (the inversion family)
+   ----------------------------------------------------------------------------
+   The shell is right-to-left, which is right for Arabic text and wrong for the
+   English text that is still in the interface: an English sentence inherits the
+   right-to-left base direction, so its full stop lands at the start of the line,
+   and a sentence built from several inline nodes is laid out right-to-left and
+   reads backwards.
+   Each block therefore resolves its own direction from its first strong
+   character: English becomes left-to-right with its full stop at the end, Arabic
+   stays right-to-left, on the same page, with no change to any string.
+   The rule stops at the block on purpose. On an inline node it would resolve
+   every fragment of a sentence on its own and break the sentence apart again.
+   ========================================================================== */
+:where(html[dir='rtl'])
+  :where(
+    div,
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    ul,
+    ol,
+    li,
+    dl,
+    dt,
+    dd,
+    label,
+    legend,
+    summary,
+    figcaption,
+    blockquote,
+    td,
+    th,
+    caption,
+    button,
+    section,
+    article,
+    header,
+    footer,
+    aside,
+    nav,
+    main,
+    form,
+    fieldset,
+    figure,
+    details,
+    dialog
+  ) {
+  unicode-bidi: plaintext;
+}
+
+/* Truncation follows the same resolution, so a long English line is cut at its
+   end ("Design work. Company size: J…") instead of at its beginning. */
+:where(html[dir='rtl']) :where(.truncate, [data-truncate]) {
+  unicode-bidi: plaintext;
+}
+
+/* Machine text inside prose keeps its own order: paths, URLs, keys, model ids
+   and numbers are isolated so they cannot drag the line around them. */
+:where(html[dir='rtl'])
+  :where(
+    code,
+    kbd,
+    samp,
+    pre,
+    bdi,
+    .settings-date-example,
+    .vault-detail-value,
+    .model-connection-meta,
+    .usage-row-cost,
+    .attachment-name,
+    .file-name,
+    .memory-skill-body
+  ) {
+  unicode-bidi: isolate;
+}
+
+/* ============================================================================
+   Controls that have to mirror on their own (they do not inherit direction)
+   ========================================================================== */
+
+/* the switch thumb slides to the inline end; the physical offset has to flip */
+:where(html[dir='rtl']) .switch[data-checked] > span {
+  transform: translateX(-16px);
+}
+
+/* the time field reads hour:minute period in that order in every language, so
+   its own direction is left-to-right even inside the right-to-left page */
+:where(html[dir='rtl']) .settings-time-control {
+  direction: ltr;
+}
+:where(html[dir='rtl']) .settings-time-control > .settings-time-segment,
+:where(html[dir='rtl']) .settings-time-control > .settings-time-colon {
+  direction: ltr;
+}
+
+/* English prose inside the Arabic page keeps the page's start edge, so a heading
+   and its description line up with the Arabic text around them instead of
+   drifting to the opposite side. */
+:where(html[dir='rtl'])
+  :where(p, h1, h2, h3, h4, h5, h6, li, dd, dt, .setting-row-label, .setting-row-description, .field-label) {
+  text-align: right;
+}
