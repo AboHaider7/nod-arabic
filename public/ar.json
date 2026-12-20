@@ -988,7 +988,15 @@
     "the same model": "الموديل نفسه",
     "Schedules and the light model use the same model.": "الجداول والموديل الخفيف يستخدمان الموديل نفسه.",
     "Add": "إضافة",
-    "Prepare useful work from app changes. Spends from a $5 monthly allowance by default. Change it in Usage. Turning this off also pauses automatic email checks.": "جهّز عملاً مفيداً من تغييرات التطبيقات. يُصرف من بدل شهري قدره ٥ دولارات افتراضياً. غيّره من الاستخدام. وإيقاف هذا يوقف أيضاً فحوص البريد التلقائية."
+    "Prepare useful work from app changes. Spends from a $5 monthly allowance by default. Change it in Usage. Turning this off also pauses automatic email checks.": "جهّز عملاً مفيداً من تغييرات التطبيقات. يُصرف من بدل شهري قدره ٥ دولارات افتراضياً. غيّره من الاستخدام. وإيقاف هذا يوقف أيضاً فحوص البريد التلقائية.",
+    "Password (optional)": "كلمة المرور (اختياري)",
+    "Name (optional)": "الاسم (اختياري)",
+    "Username or email (optional)": "اسم المستخدم أو البريد (اختياري)",
+    "Delete": "حذف",
+    "Edit": "تعديل",
+    "Back": "رجوع",
+    "Next": "التالي",
+    "Learn more": "اعرف المزيد"
   },
   "patterns": [
     [
