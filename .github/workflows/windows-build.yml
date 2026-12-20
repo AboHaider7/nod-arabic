@@ -29,7 +29,7 @@ jobs:
       RUNTIME_BASE: https://github.com/n8n-io/nod/releases/download/nod-v0.11.1
     steps:
       - name: Check out the release source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ce67fab4cbfc15481c2978f213a762a34e3f6f2b
           persist-credentials: false
