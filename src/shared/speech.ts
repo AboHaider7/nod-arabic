@@ -1,3 +1,5 @@
+import overlayConfig from '../../nod-overlay/config.json';
+
 export interface SpeechVoice {
   id: string;
   name: string;
@@ -89,7 +91,10 @@ const builtInSpeechVoices = [
   // nod-overlay voice module: served through the OpenAI provider, which the overlay
   // points at a local OpenAI-compatible server. language ar-SA lets the automatic voice
   // chooser pick it for Arabic replies instead of raising SpeechLanguageError.
-  { id: 'openai:noura', name: 'نورة', description: 'العربية (السعودية)', engine: 'OpenAI', language: 'ar-SA' },
+  // Only present when the module is on, so with it off the catalog is exactly upstream.
+  ...(overlayConfig.modules.voice
+    ? [{ id: 'openai:noura', name: 'نورة', description: 'العربية (السعودية)', engine: 'OpenAI' as const, language: 'ar-SA' }]
+    : []),
   { id: 'openai:coral', name: 'Coral', description: 'Warm and friendly', engine: 'OpenAI' },
   { id: 'openai:marin', name: 'Marin', description: 'Clear and natural', engine: 'OpenAI' },
   { id: 'openai:cedar', name: 'Cedar', description: 'Calm and grounded', engine: 'OpenAI' },

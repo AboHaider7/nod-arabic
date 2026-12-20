@@ -2,7 +2,7 @@
   "modules": {
     "rtl": true,
     "translation": true,
-    "voice": true
+    "voice": false
   },
   "voice": {
     "baseUrl": "http://localhost:3900/v1",

@@ -996,7 +996,9 @@
     "Edit": "تعديل",
     "Back": "رجوع",
     "Next": "التالي",
-    "Learn more": "اعرف المزيد"
+    "Learn more": "اعرف المزيد",
+    "Allow access": "السماح بالوصول",
+    "Allow microphone": "السماح بالميكروفون"
   },
   "patterns": [
     [
