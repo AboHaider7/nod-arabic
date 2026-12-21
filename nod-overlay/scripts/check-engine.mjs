@@ -45,6 +45,50 @@ try {
     ],
     { cwd: engine, stdio: 'inherit', env: { ...process.env, NODE_PATH: join(engine, 'node_modules') } },
   );
+
+  // The speech credential is separate from the chat connection. Pasting a hosted key
+  // into the OpenAI field used to point the whole chat connection at that host; these
+  // two assertions pin the split so it cannot come back.
+  execFileSync(
+    process.execPath,
+    [
+      '--import',
+      'tsx',
+      '--eval',
+      [
+        "const { createOpenAISpeechProvider } = await import('./src/providers/openai/speech.ts');",
+        "const { overlayConfig } = await import('./src/nod-overlay/config.ts');",
+        "const seen = [];",
+        "const fetch = async (url, init) => { seen.push({ url, auth: init?.headers?.authorization ?? init?.headers?.Authorization }); return new Response(new Uint8Array([1,2,3]), { status: 200, headers: { 'content-type': 'audio/wav' } }); };",
+        // speech key set, no chat credential anywhere in sight: speech must work.
+        "const withKey = createOpenAISpeechProvider({ connection: async () => ({ key: 'speech-only-key' }), configured: () => true, baseUrl: overlayConfig.voice.baseUrl, responseFormat: overlayConfig.voice.responseFormat, maxInputChars: overlayConfig.voice.maxInputChars, extraVoices: overlayConfig.voice.voices, speechModel: overlayConfig.voice.model, fetch });",
+        "if (!withKey.configured) throw new Error('speech reports unconfigured with its own key');",
+        "await withKey.synthesize('مرحبا', undefined, undefined, { voice: 'openai:abdullah' });",
+        "if (!seen.length) throw new Error('speech made no request');",
+        "if (!String(seen[0].url).startsWith(overlayConfig.voice.baseUrl)) throw new Error('speech did not use the overlay endpoint: ' + seen[0].url);",
+        "if (String(seen[0].auth).indexOf('speech-only-key') === -1) throw new Error('speech did not send its own key: ' + seen[0].auth);",
+        // no key at all: speech reports unconfigured rather than borrowing anything.
+        "const noKey = createOpenAISpeechProvider({ connection: async () => undefined, configured: () => false, baseUrl: overlayConfig.voice.baseUrl, responseFormat: overlayConfig.voice.responseFormat, maxInputChars: overlayConfig.voice.maxInputChars, extraVoices: overlayConfig.voice.voices, speechModel: overlayConfig.voice.model, fetch });",
+        "if (noKey.configured) throw new Error('speech reports configured with no key');",
+        "let threw = false; try { await noKey.synthesize('مرحبا', undefined, undefined, { voice: 'openai:abdullah' }); } catch { threw = true; }",
+        "if (!threw) throw new Error('speech sent a request with no key');",
+        "console.log('speech uses its own credential and never the chat connection');",
+      ].join('\n'),
+    ],
+    { cwd: engine, stdio: 'inherit', env: { ...process.env, NODE_PATH: join(engine, 'node_modules') } },
+  );
+  // And the wiring itself: with the overlay voice module on, the speech provider's
+  // connection must not reach for the chat credential.
+  {
+    const { readFileSync } = await import('node:fs');
+    const source = readFileSync(join(engine, 'src/server/composition.ts'), 'utf8');
+    const block = source.slice(source.indexOf('const openAISpeech = createOpenAISpeechProvider('));
+    const head = block.slice(0, block.indexOf('configured:'));
+    if (/overlayVoice\s*\?[^:]*apiCredential/.test(head)) {
+      throw new Error('speech falls back to the chat credential when the overlay voice module is on');
+    }
+    console.log('composition keeps the chat credential out of the speech path');
+  }
 } finally {
   await rm(stage, { recursive: true, force: true });
 }

@@ -61,6 +61,38 @@ What to check when it lands:
 If a check fails, switch that module off in `config.json` and ship the rest; then fix the
 module against the new release.
 
+## Before any installer
+
+Run the packaged-engine check after a web build:
+
+```bash
+npx vite build
+node nod-overlay/scripts/check-engine.mjs
+```
+
+It stages the engine exactly as `desktop/scripts/build-windows.mjs` does - only the paths
+that build copies - and imports the server from there with tsx. A module the server needs
+that the build does not copy fails here instead of on his machine. That is how
+`nod-overlay/config.json` reached him: it worked in development, where the file exists on
+disk, and died at launch inside the installed app. The configuration is now
+`src/nod-overlay/config.ts`, a compiled module under `src/` like everything else the engine
+reads, so there is no runtime file to be missing.
+
+## The speech credential is its own secret
+
+Speech never reads the OpenAI chat connection. Pasting a hosted key into Settings > models >
+OpenAI API key used to point the whole chat connection at that host and break chat; with the
+voice module on, the speech provider takes its key from its own source and the chat path is
+untouched.
+
+The key lives outside the build, in either of these places:
+
+- `NOD_SPEECH_KEY` in the environment of the running app, or
+- `speech-key.txt` in the app's data folder (`%APPDATA%\Nod\speech-key.txt` on Windows),
+  holding the key on one line.
+
+Set it once and restart the app. Nothing secret is in this repository or in `config.ts`.
+
 ## Rules this layer keeps
 
 - `LICENSE`, `NOTICE`, copyright headers, the product name and every bundled third-party

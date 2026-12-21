@@ -85,6 +85,7 @@ import { createDecisionModel, createOpenRouterDecisionCatalog } from '../provide
 import type { SpeechProvider, LocalSpeechControls } from '../ports/speech.ts';
 import type { SpeechVoice } from '../shared/speech.ts';
 import overlayConfig from '../nod-overlay/config.ts';
+import { readFileSync } from 'node:fs';
 import { createSpeechRouter } from './speech-router.ts';
 import { createLocalSpeechProvider } from '../providers/local-speech/index.ts';
 import type { MessagingTransport } from '../ports/messaging.ts';
@@ -596,10 +597,28 @@ export function createDefaultAdapters(
   // nod-overlay voice module: when it is on, speech goes to an OpenAI-compatible server
   // on this machine instead of api.openai.com. Off, this is undefined and upstream runs.
   const overlayVoice = overlayConfig.modules.voice ? overlayConfig.voice : undefined;
+  // The speech credential is its own secret, never the OpenAI chat connection. Pasting a
+  // Groq key into the OpenAI field pointed the whole chat connection at Groq and broke
+  // chat; this keeps the two apart. It is read from the environment, or from a file the
+  // owner writes in his own app data folder, so nothing secret ships in the build.
+  const speechKey = (() => {
+    if (!overlayVoice) return undefined;
+    const fromEnv = process.env.NOD_SPEECH_KEY?.trim();
+    if (fromEnv) return fromEnv;
+    try {
+      return readFileSync(join(dataRoot, 'speech-key.txt'), 'utf8').trim() || undefined;
+    } catch {
+      return undefined;
+    }
+  })();
   const voicePreferences = createPreferencesStore(pool, ownerId);
   const openAISpeech = createOpenAISpeechProvider({
-    connection: () => models.apiCredential('openai'),
-    configured: () => models.hasApiKey('openai') || Boolean(overlayVoice?.baseUrl),
+    // With the overlay voice module on, speech uses its own key and never reads the
+    // chat credential. Off, this is upstream's behaviour exactly.
+    connection: overlayVoice
+      ? async () => (speechKey ? { key: speechKey } : undefined)
+      : () => models.apiCredential('openai'),
+    configured: overlayVoice ? () => Boolean(speechKey) : () => models.hasApiKey('openai'),
     speechModel: env.TTS_MODEL ?? overlayVoice?.model,
     transcriptionModel: env.STT_MODEL,
     voice: env.TTS_VOICE ?? overlayVoice?.voice,

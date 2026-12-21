@@ -56,7 +56,10 @@ export function createOpenAISpeechProvider(options: {
       if (!value?.key) throw new Error('Speech is not configured.');
       return { ...value, url: openAIBaseUrl(value.region) };
     }
-    return { key: value?.key ?? 'overlay', url: custom.replace(/\/+$/, '') };
+    // A hosted OpenAI-compatible server needs its own key; without one there is nothing
+    // to send, so report it as unconfigured instead of trying a placeholder.
+    if (!value?.key) throw new Error('Speech is not configured.');
+    return { key: value.key, url: custom.replace(/\/+$/, '') };
   }
   async function measured<T>(
     model: string,
