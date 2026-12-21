@@ -1,12 +1,12 @@
 // The single entry point of the overlay. It is the only thing the upstream web app
 // imports (one line in src/web/main.tsx), and it decides which modules run.
 //
-// Each module can be switched off on its own in ../config.json, or with the
+// Each module can be switched off on its own in src/nod-overlay/config.ts, or with the
 // NOD_OVERLAY environment variable at build time (a comma list, e.g. "rtl,translation").
 // With a module off, the app is plain upstream Nod for that concern, so an upstream
 // update that breaks one module costs that module, not the build.
 import './rtl.css';
-import config from '../config.json';
+import config from '../../src/nod-overlay/config.ts';
 
 type ModuleId = 'rtl' | 'translation' | 'voice';
 
