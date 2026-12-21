@@ -49,10 +49,12 @@ export function createOpenAISpeechProvider(options: {
       typeof options.connection === 'function' ? await options.connection() : options.connection;
     const custom =
       typeof options.baseUrl === 'function' ? await options.baseUrl() : options.baseUrl;
-    const url = custom ? custom.replace(/\/+$/, '') : openAIBaseUrl(value.region);
     // A local OpenAI-compatible server has no key; the request still needs the header.
-    if (!value?.key && !custom) throw new Error('Speech is not configured.');
-    return { ...value, key: value?.key ?? 'overlay', url };
+    if (!custom) {
+      if (!value?.key) throw new Error('Speech is not configured.');
+      return { ...value, url: openAIBaseUrl(value.region) };
+    }
+    return { key: value?.key ?? 'overlay', url: custom.replace(/\/+$/, '') };
   }
   async function measured<T>(
     model: string,
