@@ -85,11 +85,15 @@ OpenAI API key used to point the whole chat connection at that host and break ch
 voice module on, the speech provider takes its key from its own source and the chat path is
 untouched.
 
-The key lives outside the build, in either of these places:
+The key lives outside the build: `speech-key.txt` in the engine's data folder, one line,
+no trailing newline needed.
 
-- `NOD_SPEECH_KEY` in the environment of the running app, or
-- `speech-key.txt` in the app's data folder (`%APPDATA%\Nod\speech-key.txt` on Windows),
-  holding the key on one line.
+`%APPDATA%\nod\profiles\local\speech-key.txt` on Windows (the desktop shell sets userData
+to `%APPDATA%\nod`, and the engine's dataRoot is its `profiles/local`).
+
+An environment variable is read too, but the desktop shell passes the engine an allowlisted
+environment (`baseEnvironment` in `desktop/main/main.mjs`), so `NOD_SPEECH_KEY` never reaches
+it in the installed app. Use the file.
 
 Set it once and restart the app. Nothing secret is in this repository or in `config.ts`.
 
