@@ -93,7 +93,14 @@ const builtInSpeechVoices = [
   // chooser pick it for Arabic replies instead of raising SpeechLanguageError.
   // Only present when the module is on, so with it off the catalog is exactly upstream.
   ...(overlayConfig.modules.voice
-    ? [{ id: 'openai:noura', name: 'نورة', description: 'العربية (السعودية)', engine: 'OpenAI' as const, language: 'ar-SA' }]
+    ? [
+        { id: 'openai:abdullah', name: 'عبدالله', description: 'العربية (السعودية)', engine: 'OpenAI' as const, language: 'ar-SA' },
+        { id: 'openai:fahad', name: 'فهد', description: 'العربية (السعودية)', engine: 'OpenAI' as const, language: 'ar-SA' },
+        { id: 'openai:sultan', name: 'سلطان', description: 'العربية (السعودية)', engine: 'OpenAI' as const, language: 'ar-SA' },
+        { id: 'openai:lulwa', name: 'لولوة', description: 'العربية (السعودية)', engine: 'OpenAI' as const, language: 'ar-SA' },
+        { id: 'openai:noura', name: 'نورة', description: 'العربية (السعودية)', engine: 'OpenAI' as const, language: 'ar-SA' },
+        { id: 'openai:aisha', name: 'عائشة', description: 'العربية (السعودية)', engine: 'OpenAI' as const, language: 'ar-SA' },
+      ]
     : []),
   { id: 'openai:coral', name: 'Coral', description: 'Warm and friendly', engine: 'OpenAI' },
   { id: 'openai:marin', name: 'Marin', description: 'Clear and natural', engine: 'OpenAI' },

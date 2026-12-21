@@ -603,6 +603,8 @@ export function createDefaultAdapters(
     transcriptionModel: env.STT_MODEL,
     voice: env.TTS_VOICE ?? overlayVoice?.voice,
     baseUrl: overlayVoice?.baseUrl,
+    responseFormat: overlayVoice?.responseFormat as 'opus' | 'wav' | undefined,
+    maxInputChars: overlayVoice?.maxInputChars,
   });
   const openRouterSpeech = createOpenRouterSpeechProvider({
     apiKey: () => models.apiKey('openrouter'),

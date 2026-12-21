@@ -17,9 +17,13 @@ export function createOpenAISpeechProvider(options: {
   transcriptionModel?: string;
   voice?: string;
   fetch?: typeof fetch;
-  // nod-overlay voice module: an OpenAI-compatible server (VoiceStudio and friends)
-  // instead of api.openai.com. Unset, behaviour is exactly upstream.
+  // nod-overlay voice module: an OpenAI-compatible server (Groq, VoiceStudio and
+  // friends) instead of api.openai.com. Unset, behaviour is exactly upstream.
   baseUrl?: string | (() => string | undefined);
+  // Servers that cannot return opus (Groq returns wav only) name their format here.
+  responseFormat?: 'opus' | 'wav';
+  // Groq caps one request at 200 characters; 0 or unset means no cap, as upstream.
+  maxInputChars?: number;
 }): SpeechProvider {
   const request = options.fetch ?? nodFetch;
   const speechModel = options.speechModel || 'gpt-4o-mini-tts';
@@ -168,6 +172,12 @@ export function createOpenAISpeechProvider(options: {
       return measured(model, 'synthesize', signal, report, async (usage) => {
         const { key, url } = await connection();
         signal?.throwIfAborted();
+        const custom = typeof options.baseUrl === 'function' ? await options.baseUrl() : options.baseUrl;
+        const format = custom ? (options.responseFormat ?? 'opus') : 'opus';
+        const capped =
+          custom && options.maxInputChars
+            ? text.slice(0, options.maxInputChars).replace(/\s+\S*$/, '')
+            : text;
         const response = await request(`${url}/audio/speech`, {
           method: 'POST',
           redirect: 'error',
@@ -175,9 +185,9 @@ export function createOpenAISpeechProvider(options: {
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model,
-            input: text,
+            input: capped || text,
             voice,
-            response_format: 'opus',
+            response_format: format,
           }),
         });
         if (!response.ok)
@@ -188,7 +198,9 @@ export function createOpenAISpeechProvider(options: {
           usage.pricing = 'sdk_estimate';
         }
         signal?.throwIfAborted();
-        return { bytes, mimeType: 'audio/ogg', fileName: 'reply.ogg' };
+        return format === 'wav'
+          ? { bytes, mimeType: 'audio/wav', fileName: 'reply.wav' }
+          : { bytes, mimeType: 'audio/ogg', fileName: 'reply.ogg' };
       });
     },
   };
