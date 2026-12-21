@@ -83,6 +83,7 @@ import type { MemoryCurator } from '../ports/memory-curator.ts';
 import type { DecisionModel, ModelReview } from '../ports/decisions.ts';
 import { createDecisionModel, createOpenRouterDecisionCatalog } from '../providers/decisions.ts';
 import type { SpeechProvider, LocalSpeechControls } from '../ports/speech.ts';
+import type { SpeechVoice } from '../shared/speech.ts';
 import overlayConfig from '../../nod-overlay/config.json';
 import { createSpeechRouter } from './speech-router.ts';
 import { createLocalSpeechProvider } from '../providers/local-speech/index.ts';
@@ -605,6 +606,7 @@ export function createDefaultAdapters(
     baseUrl: overlayVoice?.baseUrl,
     responseFormat: overlayVoice?.responseFormat as 'opus' | 'wav' | undefined,
     maxInputChars: overlayVoice?.maxInputChars,
+    extraVoices: overlayVoice?.voices as SpeechVoice[] | undefined,
   });
   const openRouterSpeech = createOpenRouterSpeechProvider({
     apiKey: () => models.apiKey('openrouter'),

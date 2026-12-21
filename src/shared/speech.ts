@@ -1,5 +1,3 @@
-import overlayConfig from '../../nod-overlay/config.json';
-
 export interface SpeechVoice {
   id: string;
   name: string;
@@ -8,22 +6,6 @@ export interface SpeechVoice {
   language?: string;
   source?: 'elevenlabs' | 'openrouter' | 'openai' | 'local';
 }
-
-type SaudiVoice = SpeechVoice & { language: string };
-
-// nod-overlay voice module: Groq's Orpheus Arabic Saudi voices. All ar-SA so the
-// automatic voice chooser can pick one for an Arabic reply instead of raising
-// SpeechLanguageError. Empty unless the module is on, so upstream is unaffected.
-const overlayVoices: SaudiVoice[] = overlayConfig.modules.voice
-  ? [
-      { id: 'openai:abdullah', name: 'عبدالله', description: 'العربية (السعودية)', engine: 'OpenAI', language: 'ar-SA' },
-      { id: 'openai:fahad', name: 'فهد', description: 'العربية (السعودية)', engine: 'OpenAI', language: 'ar-SA' },
-      { id: 'openai:sultan', name: 'سلطان', description: 'العربية (السعودية)', engine: 'OpenAI', language: 'ar-SA' },
-      { id: 'openai:lulwa', name: 'لولوة', description: 'العربية (السعودية)', engine: 'OpenAI', language: 'ar-SA' },
-      { id: 'openai:noura', name: 'نورة', description: 'العربية (السعودية)', engine: 'OpenAI', language: 'ar-SA' },
-      { id: 'openai:aisha', name: 'عائشة', description: 'العربية (السعودية)', engine: 'OpenAI', language: 'ar-SA' },
-    ]
-  : [];
 
 const localVoices = [
   { id: 'af_heart', name: 'Heart', description: 'American English', language: 'en-US' },
@@ -104,11 +86,6 @@ const builtInSpeechVoices = [
     engine: 'Kokoro',
     language: 'zh-CN',
   },
-  // nod-overlay voice module: served through the OpenAI provider, which the overlay
-  // points at a local OpenAI-compatible server. language ar-SA lets the automatic voice
-  // chooser pick it for Arabic replies instead of raising SpeechLanguageError.
-  // Only present when the module is on, so with it off the catalog is exactly upstream.
-  ...(overlayConfig.modules.voice ? overlayVoices : []),
   { id: 'openai:coral', name: 'Coral', description: 'Warm and friendly', engine: 'OpenAI' },
   { id: 'openai:marin', name: 'Marin', description: 'Clear and natural', engine: 'OpenAI' },
   { id: 'openai:cedar', name: 'Cedar', description: 'Calm and grounded', engine: 'OpenAI' },

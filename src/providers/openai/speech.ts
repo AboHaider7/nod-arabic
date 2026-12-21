@@ -3,7 +3,7 @@ import type { SpeechProvider } from '../../ports/speech.ts';
 import type { ProviderUsageEvent } from '../../ports/provider-usage.ts';
 import { nodFetch } from '../attribution.ts';
 import { readSpeechResponse } from '../speech.ts';
-import { speechVoices } from '../../shared/speech.ts';
+import { speechVoices, type SpeechVoice } from '../../shared/speech.ts';
 import type { OpenAIRegion } from '../../shared/models.ts';
 import { SpeechProviderError } from '../../ports/speech.ts';
 import { openAIBaseUrl, openAIRequestError } from './api.ts';
@@ -24,10 +24,12 @@ export function createOpenAISpeechProvider(options: {
   responseFormat?: 'opus' | 'wav';
   // Groq caps one request at 200 characters; 0 or unset means no cap, as upstream.
   maxInputChars?: number;
+  // Voices the overlay adds (Groq's Arabic voices). Upstream leaves this empty.
+  extraVoices?: readonly SpeechVoice[];
 }): SpeechProvider {
   const request = options.fetch ?? nodFetch;
   const speechModel = options.speechModel || 'gpt-4o-mini-tts';
-  const voices = speechVoices.filter(
+  const voices = [...speechVoices, ...(options.extraVoices ?? [])].filter(
     (voice) =>
       voice.engine === 'OpenAI' &&
       (!['tts-1', 'tts-1-hd'].includes(speechModel) ||
