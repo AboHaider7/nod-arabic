@@ -29,6 +29,22 @@ try {
     ],
     { cwd: engine, stdio: 'inherit', env: { ...process.env, NODE_PATH: join(engine, 'node_modules') } },
   );
+  // The second thing that slipped through: the settings save validates the voice id
+  // against a catalog that did not know the overlay's voices, so the picker snapped back.
+  // Assert the contract here rather than trusting a screenshot of the list.
+  execFileSync(
+    process.execPath,
+    [
+      '--import',
+      'tsx',
+      '--eval',
+      "const { isSpeechVoiceId } = await import('./src/shared/speech.ts');" +
+        "const { overlayConfig } = await import('./src/nod-overlay/config.ts');" +
+        "for (const v of overlayConfig.voice.voices) if (!isSpeechVoiceId(v.id)) throw new Error('not selectable: ' + v.id);" +
+        "console.log('overlay voices are selectable');",
+    ],
+    { cwd: engine, stdio: 'inherit', env: { ...process.env, NODE_PATH: join(engine, 'node_modules') } },
+  );
 } finally {
   await rm(stage, { recursive: true, force: true });
 }
