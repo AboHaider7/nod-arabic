@@ -22,6 +22,7 @@ import {
 import {
   AlertDialog,
   Button,
+  Input,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -40,6 +41,9 @@ interface SpeechSettings {
   speechReply: 'auto' | 'voice' | 'always' | 'never';
   local?: LocalVoiceStatus;
   localInput?: LocalVoiceStatus;
+  // Set by builds whose speech provider takes its own key (the Arabic voice overlay).
+  keyConfigured?: boolean;
+  keySource?: 'app' | 'file' | 'environment' | null;
 }
 
 export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): void }) {
@@ -58,6 +62,10 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
   const [saving, setSaving] = useState(false);
   const [pendingReply, setPendingReply] = useState<SpeechSettings['speechReply'] | null>(null);
   const [previewing, setPreviewing] = useState<string | null>(null);
+  const [keyDraft, setKeyDraft] = useState('');
+  const [keyBusy, setKeyBusy] = useState(false);
+  const [keyError, setKeyError] = useState('');
+  const keyId = useId();
   const [playing, setPlaying] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [connection, setConnection] = useState<ConnectedVoiceProvider | null>(null);
@@ -175,6 +183,24 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
           void refresh();
         }
       }
+    }
+  }
+  async function sendKey(method: 'POST' | 'DELETE') {
+    if (keyBusy) return;
+    setKeyBusy(true);
+    setKeyError('');
+    try {
+      const next = await api<SpeechSettings>('/api/speech/key', {
+        method,
+        ...(method === 'POST' ? { body: JSON.stringify({ key: keyDraft.trim() }) } : {}),
+      });
+      update(() => next);
+      setKeyDraft('');
+      void refresh();
+    } catch (cause) {
+      setKeyError(errorMessage(cause));
+    } finally {
+      if (mounted.current) setKeyBusy(false);
     }
   }
   function refreshVoices(fresh = false): Promise<SpeechSettings | undefined> {
@@ -379,6 +405,53 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
       </SettingRow>
       {data ? (
         <>
+          {data.keyConfigured !== undefined && (
+            <SettingRow
+              label="Speech API key"
+              labelId={`${keyId}-key`}
+              description="Used only for the Arabic voices. Your chat model keeps its own key."
+              descriptionRole="status"
+            >
+              <div className="voice-settings-choice" style={{ display: 'grid', gap: '0.5rem' }}>
+                <Input
+                  id={`${keyId}-key`}
+                  type="password"
+                  value={keyDraft}
+                  autoComplete="off"
+                  spellCheck={false}
+                  maxLength={400}
+                  disabled={keyBusy}
+                  placeholder={data.keyConfigured ? 'Replace the saved key' : 'Paste the key'}
+                  aria-label="Speech API key"
+                  onChange={(event) => setKeyDraft(event.target.value)}
+                />
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <Button
+                    disabled={keyBusy || keyDraft.trim().length < 8}
+                    onClick={() => void sendKey('POST')}
+                  >
+                    Save key
+                  </Button>
+                  {data.keyConfigured && (
+                    <Button disabled={keyBusy} onClick={() => void sendKey('DELETE')}>
+                      Remove key
+                    </Button>
+                  )}
+                </div>
+                <p className="field-hint" role="status">
+                  {keyError
+                    ? keyError
+                    : data.keyConfigured
+                      ? data.keySource === 'app'
+                        ? 'A key is saved in the app.'
+                        : data.keySource === 'file'
+                          ? 'A key is set by a file on this computer.'
+                          : 'A key is set in the environment.'
+                      : 'No key saved yet. The Arabic voices stay silent until you add one.'}
+                </p>
+              </div>
+            </SettingRow>
+          )}
           <SettingRow
             label="Voice"
             labelId={`${id}-voice`}

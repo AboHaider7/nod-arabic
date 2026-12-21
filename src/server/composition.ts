@@ -124,6 +124,7 @@ import {
 } from '../providers/openrouter/speech.ts';
 import { createPreferencesStore, isQuietTime } from './preferences.ts';
 import { registerSpeechSettings } from './speech-settings.ts';
+import { createSpeechCredential, type SpeechCredential } from './speech-credential.ts';
 import { createImageAnalysis } from './images.ts';
 import type { ModelBackend } from '../ports/models.ts';
 import { createModelService, endpointAddress, modelKeyCredential } from './models.ts';
@@ -270,6 +271,7 @@ export interface ApplicationAdapters {
   computer: Computer;
   workspace: Workspace;
   speech: SpeechProvider;
+  speechCredential?: SpeechCredential;
   localSpeech?: LocalSpeechControls;
   speechInputFormat?: (voice: string | null) => 'wav' | undefined;
   integrations: IntegrationProvider;
@@ -599,26 +601,37 @@ export function createDefaultAdapters(
   const overlayVoice = overlayConfig.modules.voice ? overlayConfig.voice : undefined;
   // The speech credential is its own secret, never the OpenAI chat connection. Pasting a
   // Groq key into the OpenAI field pointed the whole chat connection at Groq and broke
-  // chat; this keeps the two apart. It is read from the environment, or from a file the
-  // owner writes in his own app data folder, so nothing secret ships in the build.
-  const speechKey = (() => {
-    if (!overlayVoice) return undefined;
-    const fromEnv = process.env.NOD_SPEECH_KEY?.trim();
-    if (fromEnv) return fromEnv;
-    try {
-      return readFileSync(join(dataRoot, 'speech-key.txt'), 'utf8').trim() || undefined;
-    } catch {
-      return undefined;
-    }
-  })();
+  // chat; this keeps the two apart. It is entered in the app and kept in the same
+  // encrypted store as the model credentials, with a file and an environment variable as
+  // fallbacks, so nothing secret ships in the build.
+  const speechCredential = overlayVoice
+    ? createSpeechCredential({
+        pool,
+        ownerId,
+        keyStore,
+        file: () => {
+          try {
+            return readFileSync(join(dataRoot, 'speech-key.txt'), 'utf8').trim() || undefined;
+          } catch {
+            return undefined;
+          }
+        },
+        environment: () => env.NOD_SPEECH_KEY?.trim() || undefined,
+      })
+    : undefined;
   const voicePreferences = createPreferencesStore(pool, ownerId);
   const openAISpeech = createOpenAISpeechProvider({
     // With the overlay voice module on, speech uses its own key and never reads the
     // chat credential. Off, this is upstream's behaviour exactly.
-    connection: overlayVoice
-      ? async () => (speechKey ? { key: speechKey } : undefined)
+    connection: speechCredential
+      ? async () => {
+          const key = speechCredential.current();
+          return key ? { key } : undefined;
+        }
       : () => models.apiCredential('openai'),
-    configured: overlayVoice ? () => Boolean(speechKey) : () => models.hasApiKey('openai'),
+    configured: speechCredential
+      ? () => Boolean(speechCredential.current())
+      : () => models.hasApiKey('openai'),
     speechModel: env.TTS_MODEL ?? overlayVoice?.model,
     transcriptionModel: env.STT_MODEL,
     voice: env.TTS_VOICE ?? overlayVoice?.voice,
@@ -759,6 +772,7 @@ export function createDefaultAdapters(
     ...(analyticsEnabled(env) ? { analytics: createPostHogAnalytics() } : {}),
     telemetry: createOtlpTelemetry(env.OTEL_EXPORTER_OTLP_ENDPOINT),
     initialize: async () => {
+      await speechCredential?.load();
       await models.initialize();
       await composio.initialize();
     },
@@ -809,6 +823,7 @@ export function createDefaultAdapters(
       localSpeech,
       selectedVoice: async () => (await voicePreferences.get()).speechVoice,
     }),
+    ...(speechCredential ? { speechCredential } : {}),
     integrations,
     integrationBrowser,
     keyStore,
@@ -3558,6 +3573,7 @@ async function initializeApplication(
   registerSpeechSettings(app, {
     speech,
     preferences: speechPreferences,
+    credential: adapters.speechCredential,
     local: adapters.localSpeech,
     inputFormat: adapters.speechInputFormat,
   });

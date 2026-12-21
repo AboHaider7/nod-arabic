@@ -78,7 +78,8 @@ try {
     { cwd: engine, stdio: 'inherit', env: { ...process.env, NODE_PATH: join(engine, 'node_modules') } },
   );
   // And the wiring itself: with the overlay voice module on, the speech provider's
-  // connection must not reach for the chat credential.
+  // connection must not reach for the chat credential, and the key must be settable in
+  // the app rather than only through a file.
   {
     const { readFileSync } = await import('node:fs');
     const source = readFileSync(join(engine, 'src/server/composition.ts'), 'utf8');
@@ -87,7 +88,24 @@ try {
     if (/overlayVoice\s*\?[^:]*apiCredential/.test(head)) {
       throw new Error('speech falls back to the chat credential when the overlay voice module is on');
     }
-    console.log('composition keeps the chat credential out of the speech path');
+    if (!head.includes('speechCredential.current()')) {
+      throw new Error('speech does not read its own credential');
+    }
+    const settings = readFileSync(join(engine, 'src/server/speech-settings.ts'), 'utf8');
+    if (!settings.includes("app.post('/api/speech/key'")) {
+      throw new Error('there is no way to set the speech key in the app');
+    }
+    if (!settings.includes("app.delete('/api/speech/key'")) {
+      throw new Error('there is no way to clear the speech key in the app');
+    }
+    if (!settings.includes('keyConfigured')) {
+      throw new Error('the speech settings do not report whether a key is saved');
+    }
+    const credential = readFileSync(join(engine, 'src/server/speech-credential.ts'), 'utf8');
+    if (!credential.includes('createAppGrantVault')) {
+      throw new Error('the speech key is not kept in the encrypted app store');
+    }
+    console.log('the speech key is entered in the app and kept apart from the chat credential');
   }
 } finally {
   await rm(stage, { recursive: true, force: true });

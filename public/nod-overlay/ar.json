@@ -998,7 +998,16 @@
     "Next": "التالي",
     "Learn more": "اعرف المزيد",
     "Allow access": "السماح بالوصول",
-    "Allow microphone": "السماح بالميكروفون"
+    "Allow microphone": "السماح بالميكروفون",
+    "Speech API key": "مفتاح واجهة الصوت",
+    "Used only for the Arabic voices. Your chat model keeps its own key.": "يُستخدم للأصوات العربية وحدها. موديل المحادثة يحتفظ بمفتاحه الخاص.",
+    "Replace the saved key": "استبدل المفتاح المحفوظ",
+    "Paste the key": "الصق المفتاح",
+    "Remove key": "احذف المفتاح",
+    "A key is saved in the app.": "المفتاح محفوظ داخل التطبيق.",
+    "A key is set by a file on this computer.": "المفتاح مضبوط من ملف على هذا الجهاز.",
+    "A key is set in the environment.": "المفتاح مضبوط من بيئة التشغيل.",
+    "No key saved yet. The Arabic voices stay silent until you add one.": "لا يوجد مفتاح بعد. الأصوات العربية تبقى صامتة حتى تضيف واحداً."
   },
   "patterns": [
     [

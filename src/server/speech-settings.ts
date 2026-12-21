@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { SpeechService } from './speech.ts';
 import { SpeechProviderError, type LocalSpeechControls } from '../ports/speech.ts';
 import type { createPreferencesStore } from './preferences.ts';
+import type { SpeechCredential } from './speech-credential.ts';
 
 const previews: Record<string, string> = {
   en: 'Hello, I’m nod. Here’s how I sound. What would you like to work on?',
@@ -25,6 +26,9 @@ export function registerSpeechSettings(
     speech: SpeechService;
     preferences: ReturnType<typeof createPreferencesStore>;
     local?: LocalSpeechControls;
+    // The overlay voice module's own key, entered in the app and kept in its encrypted
+    // store. Never the OpenAI chat connection.
+    credential?: SpeechCredential;
     inputFormat?: (voice: string | null) => 'wav' | undefined;
   },
 ) {
@@ -63,10 +67,32 @@ export function registerSpeechSettings(
       ...(options.local
         ? { local: options.local.status(), localInput: options.local.transcriptionStatus() }
         : {}),
+      ...(options.credential
+        ? {
+            keyConfigured: Boolean(options.credential.current()),
+            keySource: options.credential.source() ?? null,
+          }
+        : {}),
       ...(transcriptionFormat ? { transcriptionFormat } : {}),
     };
   }
   app.get('/api/speech', async (_request, reply) => current(reply));
+  app.post('/api/speech/key', async (request, reply) => {
+    const credential = options.credential;
+    if (!credential) throw new SpeechProviderError('This build has no speech key to set.');
+    const { key } = z
+      .object({ key: z.string().trim().min(8).max(400) })
+      .strict()
+      .parse(request.body ?? {});
+    await credential.set(key);
+    return current(reply, true);
+  });
+  app.delete('/api/speech/key', async (_request, reply) => {
+    const credential = options.credential;
+    if (!credential) throw new SpeechProviderError('This build has no speech key to clear.');
+    await credential.clear();
+    return current(reply, true);
+  });
   app.post('/api/speech/voices/refresh', async (request, reply) => {
     z.object({})
       .strict()
