@@ -7,6 +7,7 @@ import { speechVoices, type SpeechVoice } from '../../shared/speech.ts';
 import type { OpenAIRegion } from '../../shared/models.ts';
 import { SpeechProviderError } from '../../ports/speech.ts';
 import { openAIBaseUrl, openAIRequestError } from './api.ts';
+import { concatWav, splitSpeechText } from './speech-segments.ts';
 
 type SpeechConnection = { key: string; region?: OpenAIRegion };
 
@@ -181,25 +182,57 @@ export function createOpenAISpeechProvider(options: {
         signal?.throwIfAborted();
         const custom = typeof options.baseUrl === 'function' ? await options.baseUrl() : options.baseUrl;
         const format = custom ? (options.responseFormat ?? 'opus') : 'opus';
-        const capped =
-          custom && options.maxInputChars
-            ? text.slice(0, options.maxInputChars).replace(/\s+\S*$/, '')
-            : text;
-        const response = await request(`${url}/audio/speech`, {
-          method: 'POST',
-          redirect: 'error',
-          signal: AbortSignal.any([AbortSignal.timeout(600_000), ...(signal ? [signal] : [])]),
-          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model,
-            input: capped || text,
-            voice,
-            response_format: format,
-          }),
-        });
-        if (!response.ok)
-          throw new SpeechProviderError((await openAIRequestError(response, key)).message);
-        const bytes = await readSpeechResponse(response, 50 * 1024 * 1024, 'OpenAI');
+        const limit = custom && options.maxInputChars ? options.maxInputChars : 0;
+        // A short reply is one request, exactly as before. A long one is cut at sentence
+        // and word boundaries so the server reads all of it instead of the opening.
+        const pieces = limit && text.length > limit ? splitSpeechText(text, limit) : [text];
+        const speak = async (input: string) => {
+          const response = await request(`${url}/audio/speech`, {
+            method: 'POST',
+            redirect: 'error',
+            signal: AbortSignal.any([AbortSignal.timeout(600_000), ...(signal ? [signal] : [])]),
+            headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model, input, voice, response_format: format }),
+          });
+          if (!response.ok)
+            throw new SpeechProviderError((await openAIRequestError(response, key)).message);
+          return readSpeechResponse(response, 50 * 1024 * 1024, 'OpenAI');
+        };
+        const parts: Buffer[] = [];
+        for (const [index, piece] of pieces.entries()) {
+          signal?.throwIfAborted();
+          try {
+            parts.push(await speak(piece));
+          } catch (error) {
+            // Keep what was spoken rather than dropping the whole reply.
+            if (!index) throw error;
+            console.warn(
+              JSON.stringify({
+                event: 'speech_segment_failed',
+                index,
+                segments: pieces.length,
+                reason: error instanceof Error ? error.message.slice(0, 200) : 'unknown',
+              }),
+            );
+            break;
+          }
+        }
+        let bytes: Buffer;
+        if (parts.length <= 1) bytes = parts[0] ?? Buffer.alloc(0);
+        else if (format === 'wav') {
+          try {
+            bytes = concatWav(parts);
+          } catch (error) {
+            console.warn(
+              JSON.stringify({
+                event: 'speech_segments_not_joined',
+                segments: parts.length,
+                reason: error instanceof Error ? error.message.slice(0, 200) : 'unknown',
+              }),
+            );
+            bytes = parts[0];
+          }
+        } else bytes = parts[0];
         if (model === 'tts-1' || model === 'tts-1-hd') {
           usage.costUsd = (Array.from(text).length * (model === 'tts-1' ? 15 : 30)) / 1e6;
           usage.pricing = 'sdk_estimate';

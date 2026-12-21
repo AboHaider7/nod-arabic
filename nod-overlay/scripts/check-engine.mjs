@@ -77,6 +77,52 @@ try {
     ],
     { cwd: engine, stdio: 'inherit', env: { ...process.env, NODE_PATH: join(engine, 'node_modules') } },
   );
+  // A long reply must be spoken whole: cut at word and sentence boundaries, sent as
+  // several requests, and joined into one playable file. A short reply stays one request.
+  execFileSync(
+    process.execPath,
+    [
+      '--import',
+      'tsx',
+      '--eval',
+      [
+        "const { createOpenAISpeechProvider } = await import('./src/providers/openai/speech.ts');",
+        "const { splitSpeechText, concatWav } = await import('./src/providers/openai/speech-segments.ts');",
+        "const { overlayConfig } = await import('./src/nod-overlay/config.ts');",
+        "const wav = (n) => { const data = Buffer.alloc(n, 7); const h = Buffer.alloc(44); h.write('RIFF',0,'ascii'); h.writeUInt32LE(36+n,4); h.write('WAVE',8,'ascii'); h.write('fmt ',12,'ascii'); h.writeUInt32LE(16,16); h.writeUInt16LE(1,20); h.writeUInt16LE(1,22); h.writeUInt32LE(24000,24); h.writeUInt32LE(48000,28); h.writeUInt16LE(2,32); h.writeUInt16LE(16,34); h.write('data',36,'ascii'); h.writeUInt32LE(n,40); return Buffer.concat([h,data]); };",
+        "const dataSize = (b) => { let o=12; while (o+8<=b.length) { const id=b.toString('ascii',o,o+4); const size=b.readUInt32LE(o+4); if (id==='data') return size; o += 8+size+(size%2); } return -1; };",
+        "const limit = overlayConfig.voice.maxInputChars;",
+        "const long = Array.from({ length: 24 }, (_, i) => 'هذه هي الجملة رقم ' + (i + 1) + ' في رد طويل يجب أن يُقرأ كاملاً.').join(' ');",
+        "if (long.length <= limit) throw new Error('the test text is not long enough');",
+        "const segments = splitSpeechText(long, limit);",
+        "if (segments.length < 3) throw new Error('a long reply was not split: ' + segments.length);",
+        "for (const segment of segments) if (segment.length > limit) throw new Error('segment over the limit: ' + segment.length);",
+        "for (const segment of segments) if (!segment.endsWith('.') && !segment.endsWith(' ') && segment.length === limit && !long.includes(segment + ' ')) throw new Error('segment cut mid-word: ' + segment.slice(-20));",
+        "if (segments.join(' ').replace(/\s+/g,' ') !== long.replace(/\s+/g,' ')) throw new Error('the segments do not add up to the reply');",
+        "const seen = [];",
+        "let failAt = -1;",
+        "const fetch = async (url, init) => { const body = JSON.parse(init.body); seen.push(body.input); if (seen.length - 1 === failAt) return new Response('nope', { status: 500 }); return new Response(wav(100), { status: 200, headers: { 'content-type': 'audio/wav' } }); };",
+        "const provider = (f) => createOpenAISpeechProvider({ connection: async () => ({ key: 'speech-only-key' }), configured: () => true, baseUrl: overlayConfig.voice.baseUrl, responseFormat: 'wav', maxInputChars: limit, extraVoices: overlayConfig.voice.voices, speechModel: overlayConfig.voice.model, fetch: f });",
+        "const audio = await provider(fetch).synthesize(long, undefined, undefined, { voice: 'openai:abdullah' });",
+        "if (seen.length !== segments.length) throw new Error('sent ' + seen.length + ' requests for ' + segments.length + ' segments');",
+        "for (const input of seen) if (input.length > limit) throw new Error('a request exceeded the provider limit');",
+        "if (seen.join(' ') !== long.replace(/\s+/g,' ')) throw new Error('the requests do not cover the whole reply');",
+        "if (dataSize(audio.bytes) !== seen.length * 100) throw new Error('the joined audio is ' + dataSize(audio.bytes) + ' bytes of samples for ' + seen.length + ' pieces');",
+        "if (audio.mimeType !== 'audio/wav' || !audio.fileName.endsWith('.wav')) throw new Error('wrong audio type: ' + audio.mimeType);",
+        // short reply: one request, byte for byte what it was before
+        "const shortSeen = [];",
+        "const short = await provider(async (url, init) => { shortSeen.push(JSON.parse(init.body).input); return new Response(wav(50), { status: 200, headers: { 'content-type': 'audio/wav' } }); }).synthesize('مرحبا بك.', undefined, undefined, { voice: 'openai:abdullah' });",
+        "if (shortSeen.length !== 1 || shortSeen[0] !== 'مرحبا بك.') throw new Error('a short reply changed: ' + JSON.stringify(shortSeen));",
+        "if (dataSize(short.bytes) !== 50) throw new Error('a short reply came back altered');",
+        // a middle piece failing keeps the opening instead of losing the reply
+        "const kept = []; failAt = 1;",
+        "const partial = await provider(async (url, init) => { const input = JSON.parse(init.body).input; kept.push(input); if (kept.length === 2) return new Response('nope', { status: 500 }); return new Response(wav(80), { status: 200, headers: { 'content-type': 'audio/wav' } }); }).synthesize(long, undefined, undefined, { voice: 'openai:abdullah' });",
+        "if (dataSize(partial.bytes) !== 80) throw new Error('a failed middle piece lost the opening: ' + dataSize(partial.bytes));",
+        "console.log('a long reply is spoken whole, joined into one file, and keeps the opening if a piece fails');",
+      ].join('\n'),
+    ],
+    { cwd: engine, stdio: 'inherit', env: { ...process.env, NODE_PATH: join(engine, 'node_modules') } },
+  );
   // And the wiring itself: with the overlay voice module on, the speech provider's
   // connection must not reach for the chat credential, and the key must be settable in
   // the app rather than only through a file.
