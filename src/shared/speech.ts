@@ -1,3 +1,5 @@
+import overlayConfig from '../nod-overlay/config.ts';
+
 export interface SpeechVoice {
   id: string;
   name: string;
@@ -110,9 +112,17 @@ export const speechVoices = builtInSpeechVoices.map(
     }) satisfies SpeechVoice,
 );
 
+// The overlay's own voices are valid ids too. This is the gate that rejected the six
+// Saudi voices when they were added as extraVoices: the catalog check only knew upstream
+// entries, so the preferences schema refused the save and the picker snapped back.
+const overlayVoiceIds = new Set(
+  overlayConfig.modules.voice ? overlayConfig.voice.voices.map((voice) => voice.id) : [],
+);
+
 export function isSpeechVoiceId(id: string) {
   return (
     speechVoices.some((voice) => voice.id === id) ||
+    overlayVoiceIds.has(id) ||
     /^elevenlabs-direct:[A-Za-z0-9_-]{1,64}$/.test(id)
   );
 }
