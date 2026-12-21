@@ -446,6 +446,9 @@ export function createModelService(options: {
   let pendingCheck: Promise<unknown> | undefined;
   let checkIssue: ModelIssue | undefined;
   const managedIssues = new Map<ModelProvider, ModelIssue>();
+  // Why a connection lost its credential, so the interface can say it instead of only
+  // showing it as needing attention.
+  const credentialIssues = new Map<string, ModelIssue>();
   let checkAlternative: ModelSelection | undefined;
   let initialized = false;
   let selection: ModelSelection | null = null;
@@ -523,9 +526,11 @@ export function createModelService(options: {
       const failed = failures(row, tag).sort(([, a], [, b]) => b.retryAt - a.retryAt);
       const managedIssue =
         row.managed && row.status !== 'connected' ? managedIssues.get(row.provider) : undefined;
+      const credentialIssue = credentialIssues.get(row.id);
       return {
         ...row,
         credentialTag: tag,
+        ...(value?.type === 'endpoint' ? { endpoint: value.url } : {}),
         ...(value &&
         typeof value === 'object' &&
         'key' in value &&
@@ -541,9 +546,11 @@ export function createModelService(options: {
           : {}),
         ...(managedIssue
           ? { issue: managedIssue }
-          : failed.length
-            ? { issue: { reason: failed[0]![1].reason } }
-            : {}),
+          : credentialIssue
+            ? { issue: credentialIssue }
+            : failed.length
+              ? { issue: { reason: failed[0]![1].reason } }
+              : {}),
       };
     });
     const previousSelection = selection;
@@ -1594,7 +1601,7 @@ export function createModelService(options: {
       const { issue: selectionIssue, checking, alternative } = service.current;
       return {
         connections: rows.map(
-          ({ id, provider, method, label, status, managed, models, keyEnding, issue }) => ({
+          ({ id, provider, method, label, status, managed, models, keyEnding, issue, endpoint }) => ({
             id,
             provider,
             method,
@@ -1602,6 +1609,9 @@ export function createModelService(options: {
             status,
             managed,
             ...(issue ? { issue } : {}),
+            ...(endpoint && backend.lastDiscovery?.(endpoint)
+              ? { discovery: backend.lastDiscovery(endpoint) }
+              : {}),
             models: models.map((model) => ({
               ...model.choice,
               pricing: modelPricing(model),
@@ -1635,11 +1645,20 @@ export function createModelService(options: {
           state.connections.some((row) => row.id === choice.connectionId),
         );
         for (const row of state.connections) {
+          let reason: string | undefined;
           try {
-            if (!credential(row)) row.status = 'reconnect';
-          } catch {
-            row.status = 'reconnect';
+            if (!credential(row))
+              reason = 'Its saved key could not be read. Add the connection again.';
+          } catch (error) {
+            reason =
+              error instanceof Error && error.message
+                ? error.message
+                : 'Its saved key could not be read. Add the connection again.';
           }
+          if (reason) {
+            row.status = 'reconnect';
+            credentialIssues.set(row.id, { reason });
+          } else credentialIssues.delete(row.id);
         }
       });
       await reload();
@@ -1723,10 +1742,15 @@ export function createModelService(options: {
       return tracked(provider, 'api_key', async () => {
         await checkStorage();
         const definitions = await catalog(provider, 'api_key', value);
-        if (!definitions.length)
+        if (!definitions.length) {
+          const report = backend.lastDiscovery?.(value.url ?? '');
+          const hidden = report?.dropped.length
+            ? ` Hidden: ${report.dropped.map((item) => `${item.id} (${item.reason})`).join('; ')}.`
+            : '';
           throw new ConnectionError(
-            'This server has no models Nod can use. Nod needs models with tool support.',
+            `This server has no models Nod can use. Nod needs models with tool support.${hidden}`,
           );
+        }
         return save(provider, 'api_key', value, definitions);
       });
     },

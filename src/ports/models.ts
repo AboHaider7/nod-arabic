@@ -94,6 +94,8 @@ export interface ModelAccess {
 }
 
 export interface ModelBackend {
+  // What the last model discovery asked and what came back, when the backend keeps it.
+  lastDiscovery?(endpoint: string): import('../shared/models.ts').ModelDiscovery | undefined;
   connectKey?(
     provider: ModelProvider,
     credential: ModelCredential,

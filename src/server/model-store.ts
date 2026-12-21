@@ -15,6 +15,8 @@ export interface ModelRecord {
   models: ModelDefinition[];
   managed: boolean;
   credential?: ModelCredential;
+  // The address of a self-added model server; a URL, never a secret.
+  endpoint?: string;
   requestFailures?: Record<
     string,
     { credentialTag: string; reason: string; failures: number; retryAt: number }

@@ -311,6 +311,16 @@ export interface ModelConnection {
   managed: boolean;
   keyEnding?: string;
   issue?: ModelIssue;
+  // What the last model discovery actually asked and what came back, so a missing model
+  // can be explained in the interface instead of inferred.
+  discovery?: ModelDiscovery;
+}
+
+export interface ModelDiscovery {
+  endpoint: string;
+  attempts: { url: string; status?: number; detail?: string }[];
+  dropped: { id: string; reason: string }[];
+  at: string;
 }
 
 export interface ModelIssue {

@@ -1097,6 +1097,30 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                                 </span>
                               );
                             })()}
+                          {connection.discovery && (
+                            <div className="model-connection-meta">
+                              <span>
+                                Last discovery: {connection.discovery.endpoint}
+                                {' · '}
+                                {connection.discovery.attempts.length
+                                  ? connection.discovery.attempts
+                                      .map(
+                                        (attempt) =>
+                                          `${attempt.url} ${attempt.status ?? 'failed'}${attempt.detail ? ` (${attempt.detail})` : ''}`,
+                                      )
+                                      .join(', ')
+                                  : 'no request was made'}
+                              </span>
+                              {connection.discovery.dropped.length > 0 && (
+                                <span>
+                                  Hidden models:{' '}
+                                  {connection.discovery.dropped
+                                    .map((dropped) => `${dropped.id} — ${dropped.reason}`)
+                                    .join('; ')}
+                                </span>
+                              )}
+                            </div>
+                          )}
                           {connection.managed && (
                             <span className="model-connection-meta">
                               To remove it, delete <code>{serverSetting(connection.provider)}</code>{' '}

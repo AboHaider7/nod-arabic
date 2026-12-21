@@ -43,6 +43,7 @@ import {
   modelProviderNames,
   type ModelProvider,
   type ModelMethod,
+  type ModelDiscovery,
   usesServerAddress,
 } from '../../shared/models.ts';
 import { signInPage } from '../../shared/sign-in-page.ts';
@@ -369,6 +370,9 @@ function ollamaModel(show: z.infer<typeof ollamaShowSchema>) {
   const contextWindow = Math.min(trained ?? Infinity, configured ?? Infinity);
   return {
     usable: show.capabilities?.includes('tools'),
+    reason: show.capabilities?.includes('tools')
+      ? undefined
+      : 'The server says this model does not support tools.',
     images: show.capabilities?.includes('vision'),
     contextWindow: Number.isFinite(contextWindow) ? contextWindow : undefined,
     efforts: show.capabilities?.includes('thinking') === false ? [] : show.thinking?.values,
@@ -395,9 +399,15 @@ const lmStudioModelSchema = z.object({
 });
 
 function lmStudioModel(model: z.infer<typeof lmStudioModelSchema>) {
+  const chat = ['llm', 'vlm'].includes(model.type);
+  const tools = model.capabilities.trained_for_tool_use !== false;
   return {
-    usable:
-      ['llm', 'vlm'].includes(model.type) && model.capabilities.trained_for_tool_use !== false,
+    usable: chat && tools,
+    reason: !chat
+      ? `It is a ${model.type} model, not a chat model.`
+      : !tools
+        ? 'The server says it is not trained for tool use.'
+        : undefined,
     images: model.capabilities.vision || model.type === 'vlm',
     contextWindow: model.loaded_instances[0]?.config.context_length ?? model.max_context_length,
     efforts: model.capabilities.reasoning?.allowed_options,
@@ -465,6 +475,13 @@ export function createPiModelBackend(options: { fetch?: typeof fetch } = {}): Mo
       spec: JSON.parse(JSON.stringify(model)),
     };
   }
+  const discoveryReports = new Map<string, ModelDiscovery>();
+  function recordDiscovery(report: ModelDiscovery) {
+    discoveryReports.set(report.endpoint, report);
+  }
+  function lastDiscovery(endpoint: string) {
+    return discoveryReports.get(endpoint.replace(/\/+$/, ''));
+  }
   async function endpointCatalog(provider: 'compatible' | 'bifrost', credential?: ModelCredential) {
     if (credential?.type !== 'endpoint') throw new Error('Add the server address in Models.');
     const headers: Record<string, string> = credential.key
@@ -485,6 +502,8 @@ export function createPiModelBackend(options: { fetch?: typeof fetch } = {}): Mo
             .catch(() => new Map())
         : Promise.resolve(new Map());
     const failures: ModelCatalogFailure[] = [];
+    const attempts: ModelDiscovery['attempts'] = [];
+    const dropped: ModelDiscovery['dropped'] = [];
     let found: { url: string; data: unknown[] } | undefined;
     for (const url of credential.url.endsWith('/v1')
       ? [credential.url]
@@ -500,8 +519,10 @@ export function createPiModelBackend(options: { fetch?: typeof fetch } = {}): Mo
       if (!response.ok) {
         const error = await modelServiceError(response, 'Model discovery', secrets);
         failures.push({ path, status: error.status, detail: error.details ?? '' });
+        attempts.push({ url: `${url}/models`, status: error.status, detail: error.details ?? '' });
         continue;
       }
+      attempts.push({ url: `${url}/models`, status: response.status });
       const list = z
         .object({ data: z.array(z.unknown()) })
         .safeParse(await response.json().catch(() => undefined));
@@ -575,7 +596,10 @@ export function createPiModelBackend(options: { fetch?: typeof fetch } = {}): Mo
             : shown?.success
               ? ollamaModel(shown.data)
               : undefined;
-          if (known?.usable === false) return [];
+          if (known?.usable === false) {
+            dropped.push({ id: entry.id, reason: known.reason ?? 'This model cannot be used.' });
+            return [];
+          }
           const price = bifrostPrice(prices, entry.id);
           const thinkingLevelMap = known?.efforts
             ? effortMap(known.efforts)
@@ -618,6 +642,12 @@ export function createPiModelBackend(options: { fetch?: typeof fetch } = {}): Mo
       );
       models.push(...batch.flat());
     }
+    recordDiscovery({
+      endpoint: credential.url.replace(/\/+$/, ''),
+      attempts,
+      dropped,
+      at: new Date().toISOString(),
+    });
     return models;
   }
   async function cloudResponse(url: string, init: RequestInit, service: string, key: string) {
@@ -708,6 +738,7 @@ export function createPiModelBackend(options: { fetch?: typeof fetch } = {}): Mo
     return [definition({ ...model, baseUrl: credential.url })];
   }
   return {
+    lastDiscovery,
     async signIn({ provider: signInProvider, signal: requestedSignal, hostId, previous }) {
       if (signInProvider === 'anthropic')
         return claudeSignIn({ signal: requestedSignal, previous });

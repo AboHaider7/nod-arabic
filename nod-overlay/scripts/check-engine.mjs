@@ -123,6 +123,22 @@ try {
     ],
     { cwd: engine, stdio: 'inherit', env: { ...process.env, NODE_PATH: join(engine, 'node_modules') } },
   );
+  // Nothing about a model connection may disappear without a reason the interface can
+  // show: the dropped models, the discovery attempt, and a connection that lost its key.
+  {
+    const { readFileSync } = await import('node:fs');
+    const models = readFileSync(join(engine, 'src/server/models.ts'), 'utf8');
+    if (!models.includes('credentialIssues'))
+      throw new Error('a connection that lost its key is still flipped to reconnect silently');
+    if (!models.includes('lastDiscovery'))
+      throw new Error('the models view does not report what discovery asked and got');
+    const pi = readFileSync(join(engine, 'src/providers/pi/models.ts'), 'utf8');
+    if (!pi.includes('recordDiscovery({'))
+      throw new Error('discovery does not record its attempts');
+    if (!pi.includes('dropped.push({ id: entry.id, reason'))
+      throw new Error('a dropped model does not carry a reason');
+    console.log('a model connection explains itself: state, reason, discovery, hidden models');
+  }
   // And the wiring itself: with the overlay voice module on, the speech provider's
   // connection must not reach for the chat credential, and the key must be settable in
   // the app rather than only through a file.
