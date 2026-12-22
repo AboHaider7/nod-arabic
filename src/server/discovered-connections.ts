@@ -1622,6 +1622,14 @@ export async function createDiscoveredConnections(
                     service: row.service,
                     name: row.display_name ?? row.name,
                     accountName: row.account_name,
+                    ...(path.transport === 'stdio'
+                      ? {
+                          program: true,
+                          ...(path.env && Object.keys(path.env).length
+                            ? { environment: Object.keys(path.env) }
+                            : {}),
+                        }
+                      : {}),
                     ...(instructions ? { instructions } : {}),
                     tools,
                   }),

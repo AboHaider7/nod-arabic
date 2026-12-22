@@ -74,6 +74,10 @@ export interface ConnectedMcpServer {
   name: string;
   accountName: string;
   instructions?: string;
+  // A program on the owner's own computer rather than a hosted service.
+  program?: boolean;
+  // Names of the variables the connection sets for that program. Never the values.
+  environment?: string[];
   tools: DiscoveredTool[];
 }
 

@@ -26,6 +26,7 @@ import {
   MessageRejectedError,
   type AgentToolMetadata,
   type BrowserStep,
+  type ConnectedMcpServer,
   type Documentation,
   type RuntimeContext,
   type SkillLibrary,
@@ -1134,13 +1135,36 @@ const mcpPart = (value: string) =>
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '') || 'app';
 
-const mcpGuide = (namespace: string, instructions?: string) =>
-  untrustedBlock(`${namespace} MCP server guide`, instructions || 'This server supplied no guide.');
+// What the model is told about a program on the owner's computer: it writes into a
+// temporary folder the program itself deletes, so a model that invents an output path
+// promises the owner a file that will not be there.
+function programGuide(server: ConnectedMcpServer) {
+  const names = server.environment ?? [];
+  return [
+    "This server is a program on the user's own computer, run by Nod, not a hosted service.",
+    "Files it writes go into a temporary folder that the program deletes when the call ends, unless the connection sets the program's own variables to keep them.",
+    names.length
+      ? `This connection sets these variables for the program: ${names.join(', ')}.`
+      : 'This connection sets no variables for the program.',
+    'Do not offer to write to a path a tool does not take, and do not tell the user a file is saved somewhere unless the tool returned that path.',
+  ].join(' ');
+}
+
+const mcpGuide = (server: ConnectedMcpServer, namespace: string) =>
+  untrustedBlock(
+    `${namespace} MCP server guide`,
+    [
+      server.instructions || 'This server supplied no guide.',
+      ...(server.program ? [programGuide(server)] : []),
+    ].join('\n\n'),
+  );
 
 export function mcpNamespaces(servers: NonNullable<RuntimeContext['mcpServers']>) {
   const taken = new Set<string>();
   return servers.map((server) => {
-    const base = mcpPart(server.service).slice(0, 20);
+    // The name the owner gave the connection, so the model sees mcp__openscad__export_model
+    // rather than a hash of the command line.
+    const base = (mcpPart(server.name) || mcpPart(server.service)).slice(0, 20);
     let namespace = base;
     for (let count = 2; taken.has(namespace); count++) namespace = `${base}_${count}`;
     taken.add(namespace);
@@ -1184,7 +1208,7 @@ export function connectedTools(
     const deferred = {
       namespace,
       description: `${server.name} (${server.accountName}), a connected MCP server`,
-      guide: mcpGuide(namespace, server.instructions),
+      guide: mcpGuide(server, namespace),
     };
     return tools.map(({ tool, name }) => ({
       name,
@@ -1618,7 +1642,7 @@ export function nodTools(
           );
           if (guide) {
             if (p.file) throw new Error('An MCP server guide has no reference files.');
-            return mcpGuide(guide.namespace, guide.server.instructions);
+            return mcpGuide(guide.server, guide.namespace);
           }
           if (
             skills?.core?.includes(p.name) ||
