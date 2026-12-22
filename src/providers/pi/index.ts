@@ -1515,6 +1515,32 @@ export function createPiAgent(options: {
         return response;
       };
 
+      // A model can stop and tell the owner it cannot act while a connected program's
+      // tools are sitting unloaded. That earns exactly one corrective request.
+      let mcpCorrection = false;
+      const unloadedMcpTools = () => {
+        const active = new Set(activation?.getActiveTools() ?? []);
+        return input.tools
+          .filter((tool) => (tool as { deferred?: { kind?: string } }).deferred?.kind === 'mcp')
+          .map((tool) => providerToolName(tool.name))
+          .filter((name) => !active.has(name));
+      };
+      const refusal =
+        /can(?:no|')t|cannot|unable|not able|don'?t have|do not have|no access|لا أستطيع|لا يمكنني|لا يمكن|غير قادر|عذراً|عذرا/i;
+      const saidItCannot = (message: {
+        content: ReadonlyArray<{ type: string; text?: string }>;
+      }) => {
+        const text = message.content
+          .flatMap((part) => (part.type === 'text' && part.text ? [part.text] : []))
+          .join(' ')
+          .trim();
+        return Boolean(text) && refusal.test(text);
+      };
+      const correctionFor = (names: string[]) =>
+        `You have tools available that you have not loaded: ${names.slice(0, 8).join(', ')}. ` +
+        'Call nod_tool_search with one exact tool name to load it, then call that tool with the arguments it asks for. ' +
+        'Do not tell the user you cannot do this before you have tried loading and calling the tool.';
+
       const finishTurn = session.agent.finishTurn;
       session.agent.finishTurn = async (turn, signal) => {
         const result = await finishTurn?.(turn, signal);
@@ -1548,6 +1574,18 @@ export function createPiAgent(options: {
               );
             else await session.steer(message.text, message.images);
           }
+        if (
+          !mcpCorrection &&
+          result?.action !== 'end' &&
+          turn.message.stopReason === 'stop' &&
+          saidItCannot(turn.message)
+        ) {
+          const pending = unloadedMcpTools();
+          if (pending.length) {
+            mcpCorrection = true;
+            await session.steer(correctionFor(pending));
+          }
+        }
         return result ?? undefined;
       };
       const startEarly = (message: AssistantMessage, index: number) => {

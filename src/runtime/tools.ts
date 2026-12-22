@@ -1208,6 +1208,7 @@ export function connectedTools(
     const deferred = {
       namespace,
       description: `${server.name} (${server.accountName}), a connected MCP server`,
+      kind: 'mcp' as const,
       guide: mcpGuide(server, namespace),
     };
     return tools.map(({ tool, name }) => ({
