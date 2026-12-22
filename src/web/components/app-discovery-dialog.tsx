@@ -36,6 +36,7 @@ type Discovery = {
   setupText?: string;
   paths: Array<{
     kind: string;
+    transport?: string;
     endpoint?: string;
     command?: string;
     auth: string;
@@ -100,6 +101,8 @@ export function AppDiscoveryDialog({
   }
   const paths = discovery?.paths ?? [];
   const oauth = paths[0]?.auth === 'oauth';
+  // A program on this computer carries no credential: Nod starts it, and it answers.
+  const program = paths[0]?.kind === 'mcp' && paths[0]?.transport === 'stdio';
   const names = paths.find((path) => path.kind === 'cli')?.env;
   const settings = names && names.length > 1 ? names : undefined;
   const finish = () => {
@@ -220,9 +223,11 @@ export function AppDiscoveryDialog({
         method: 'POST',
         body: JSON.stringify({
           accountName: values.get('accountName'),
-          token: settings
-            ? Object.fromEntries(settings.map((name) => [name, values.get(`setting:${name}`)]))
-            : values.get('token'),
+          token: program
+            ? ''
+            : settings
+              ? Object.fromEntries(settings.map((name) => [name, values.get(`setting:${name}`)]))
+              : values.get('token'),
         }),
         signal: controller.signal,
       });
@@ -495,9 +500,11 @@ export function AppDiscoveryDialog({
             <DialogDescription>
               {oauth
                 ? 'Sign in to connect your account.'
-                : paths.some((path) => path.kind === 'cli' && !path.testArgv)
-                  ? 'Save credentials. The command is not checked during setup.'
-                  : 'Nod will check access before connecting.'}
+                : program
+                  ? 'Nod starts this program once to check that it answers, then connects it.'
+                  : paths.some((path) => path.kind === 'cli' && !path.testArgv)
+                    ? 'Save credentials. The command is not checked during setup.'
+                    : 'Nod will check access before connecting.'}
             </DialogDescription>
           </div>
         </div>
@@ -633,33 +640,35 @@ export function AppDiscoveryDialog({
                   maxLength={200}
                   autoComplete="off"
                   placeholder="Work account"
+                  defaultValue={program ? discovery.name : undefined}
                   disabled={saving}
                 />
               </Field>
-              {(settings ?? ['token']).map((name) => {
-                const field = name === 'token' ? (names?.[0] ?? name) : name;
-                return (
-                  <Field
-                    key={name}
-                    label={
-                      discovery.credentialLabels?.[field] ??
-                      (name === 'token' ? 'API key or access token' : name)
-                    }
-                    hint={discovery.hints?.[field]}
-                  >
-                    <Input
-                      name={name === 'token' ? 'token' : `setting:${name}`}
-                      type="password"
-                      required
-                      minLength={1}
-                      maxLength={8192}
-                      autoComplete="off"
-                      spellCheck={false}
-                      disabled={saving}
-                    />
-                  </Field>
-                );
-              })}
+              {!program &&
+                (settings ?? ['token']).map((name) => {
+                  const field = name === 'token' ? (names?.[0] ?? name) : name;
+                  return (
+                    <Field
+                      key={name}
+                      label={
+                        discovery.credentialLabels?.[field] ??
+                        (name === 'token' ? 'API key or access token' : name)
+                      }
+                      hint={discovery.hints?.[field]}
+                    >
+                      <Input
+                        name={name === 'token' ? 'token' : `setting:${name}`}
+                        type="password"
+                        required
+                        minLength={1}
+                        maxLength={8192}
+                        autoComplete="off"
+                        spellCheck={false}
+                        disabled={saving}
+                      />
+                    </Field>
+                  );
+                })}
               <Button
                 type="submit"
                 disabled={
@@ -670,7 +679,9 @@ export function AppDiscoveryDialog({
                   ? paths.length > 0 && paths.every((path) => path.kind === 'cli' && !path.testArgv)
                     ? 'Saving…'
                     : 'Checking…'
-                  : 'Connect account'}
+                  : program
+                    ? `Connect ${discovery.name}`
+                    : 'Connect account'}
               </Button>
             </form>
           ))}

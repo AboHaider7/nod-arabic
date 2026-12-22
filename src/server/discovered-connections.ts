@@ -148,10 +148,14 @@ function redactText(value: string, variants: CredentialVariant[]) {
 function redact(
   value: unknown,
   token: string,
-  variants = credentialVariants(token).map((value) => ({
-    value,
-    expression: credentialExpression(value),
-  })),
+  // No credential means nothing to hide. An empty variant would match at every position
+  // and shred the text it was meant to protect.
+  variants = token
+    ? credentialVariants(token).map((value) => ({
+        value,
+        expression: credentialExpression(value),
+      }))
+    : [],
 ): unknown {
   if (typeof value === 'string') return redactText(value, variants);
   if (isIntegrationFile(value))
@@ -197,13 +201,13 @@ export async function createDiscoveredConnections(
     baseUrl: string;
     grantVault: Awaited<ReturnType<typeof createAppGrantVault>>;
     transport: DiscoveredTransport;
-  // Builds a transport for a program the owner added on their own computer.
-  stdio?: (spec: {
-    command: string;
-    args: string[];
-    env?: Record<string, string>;
-    cwd?: string;
-  }) => DiscoveredTransport;
+    // Builds a transport for a program the owner added on their own computer.
+    stdio?: (spec: {
+      command: string;
+      args: string[];
+      env?: Record<string, string>;
+      cwd?: string;
+    }) => DiscoveredTransport;
     oauth: DiscoveredOAuth;
     runCli?: (
       threadId: string,
@@ -856,29 +860,43 @@ export async function createDiscoveredConnections(
   async function complete(id: string, input: unknown) {
     const { token: entered, accountName } = z
       .object({
-        token: z.union([
-          z.string().trim().min(1).max(8192),
-          z.record(envName, z.string().trim().min(1).max(8192)),
-        ]),
+        token: z
+          .union([
+            z.string().trim().max(8192),
+            z.record(envName, z.string().trim().min(1).max(8192)),
+          ])
+          .optional(),
         accountName: z.string().trim().min(1).max(200),
       })
       .strict()
       .parse(input);
     const pending = await proposal(id);
     if (pending.paths[0]?.auth === 'oauth') throw error('Use the service sign-in link.');
+    // A program on this computer authenticates as the account that runs it. There is no
+    // key to paste, so its connection completes with nothing stored.
+    const program = pending.paths.every(
+      (path) => path.kind === 'mcp' && path.transport === 'stdio',
+    );
     const names = pending.paths.find((path) => path.kind === 'cli')?.env ?? [];
+    if (!program) {
+      if (entered === undefined) throw error('Enter the key this app uses.');
+      if (typeof entered === 'string' && !entered) throw error('Enter the key this app uses.');
+    }
     if (
-      typeof entered === 'object'
+      !program &&
+      (typeof entered === 'object'
         ? !names.length || Object.keys(entered).sort().join() !== [...names].sort().join()
-        : names.length > 1
+        : names.length > 1)
     )
       throw error('Enter a value for each setting.');
-    const token =
-      typeof entered === 'string'
-        ? entered
+    const enteredText = entered ?? '';
+    const token = program
+      ? ''
+      : typeof enteredText === 'string'
+        ? enteredText
         : names.length === 1
-          ? entered[names[0]]
-          : JSON.stringify(entered);
+          ? (enteredText[names[0]] ?? '')
+          : JSON.stringify(enteredText);
     track(pending, 'started');
     for (const path of pending.paths) {
       try {
@@ -925,7 +943,7 @@ export async function createDiscoveredConnections(
           error: cause,
           path,
         });
-        const values = typeof entered === 'string' ? [entered] : Object.values(entered);
+        const values = typeof enteredText === 'string' ? [enteredText] : Object.values(enteredText);
         const reason =
           cause instanceof Error && cause.message
             ? cause.message
@@ -2021,6 +2039,9 @@ export async function createDiscoveredConnections(
                 kind: path.kind,
                 endpoint: path.endpoint,
                 auth: path.auth,
+                ...(path.kind === 'mcp' && path.transport === 'stdio'
+                  ? { transport: 'stdio' as const }
+                  : {}),
                 ...(path.testPath ? { testPath: path.testPath } : {}),
                 ...(path.kind === 'http'
                   ? {
