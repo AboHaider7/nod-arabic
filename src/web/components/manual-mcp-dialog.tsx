@@ -32,6 +32,25 @@ function commandLine(command: string, args: string) {
     .join(' ');
 }
 
+// A program gets the variables the owner types here and nothing else of his environment.
+// A line that is not NAME=value is refused rather than quietly left out.
+function environmentLines(text: string): { env: Record<string, string> } | { error: string } {
+  const env: Record<string, string> = {};
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const at = trimmed.indexOf('=');
+    if (at < 1) return { error: `"${trimmed}" is not a NAME=value line. Write it as NAME=value.` };
+    const name = trimmed.slice(0, at).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name))
+      return {
+        error: `"${name}" is not a variable name. Use letters, digits and _ , starting with a letter.`,
+      };
+    env[name] = trimmed.slice(at + 1).trim();
+  }
+  return { env };
+}
+
 export function ManualMcpDialog({
   onClose,
   onCreated,
@@ -47,6 +66,7 @@ export function ManualMcpDialog({
   const [mode, setMode] = useState('address');
   const [command, setCommand] = useState('');
   const [args, setArgs] = useState('');
+  const [envText, setEnvText] = useState('');
   const [cwd, setCwd] = useState('');
   const request = useRef<AbortController | null>(null);
   const continuing = useRef(false);
@@ -61,6 +81,11 @@ export function ManualMcpDialog({
     setSaving(true);
     setError('');
     try {
+      const parsed = mode === 'program' ? environmentLines(envText) : { env: {} };
+      if ('error' in parsed) {
+        setError(parsed.error);
+        return;
+      }
       const body =
         mode === 'program'
           ? {
@@ -70,6 +95,7 @@ export function ManualMcpDialog({
                 .split('\n')
                 .map((line) => line.trim())
                 .filter(Boolean),
+              ...(Object.keys(parsed.env).length ? { env: parsed.env } : {}),
               ...(String(values.get('cwd') ?? '').trim()
                 ? { cwd: String(values.get('cwd')).trim() }
                 : {}),
@@ -185,11 +211,36 @@ export function ManualMcpDialog({
                   disabled={saving}
                 />
               </Field>
+              <Field label="Environment, one NAME=value per line (optional)">
+                <textarea
+                  className="input"
+                  name="env"
+                  rows={3}
+                  spellCheck={false}
+                  value={envText}
+                  onChange={(event) => setEnvText(event.target.value)}
+                  disabled={saving}
+                />
+              </Field>
               <Notice>
-                Nod will run this command on your computer when it uses this server, and
-                nothing runs until you press Continue:
+                Nod will run this command on your computer when it uses this server, and nothing
+                runs until you press Continue:
                 <br />
                 <code>{commandLine(command, args) || 'Nothing yet.'}</code>
+                {envText.trim() && (
+                  <>
+                    <br />
+                    with these variables set for it:
+                    <br />
+                    <code>
+                      {envText
+                        .split('\n')
+                        .map((line) => line.trim())
+                        .filter(Boolean)
+                        .join('\n')}
+                    </code>
+                  </>
+                )}
               </Notice>
             </>
           )}

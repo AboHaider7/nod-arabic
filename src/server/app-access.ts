@@ -79,7 +79,18 @@ export const appAccessSchema = z.discriminatedUnion('kind', [
       transport: z.literal('stdio').optional(),
       command: z.string().min(1).max(2048).optional(),
       args: z.array(z.string().max(4096)).max(64).optional(),
-      env: z.record(z.string().max(256), z.string().max(4096)).optional(),
+      env: z
+        .record(
+          z
+            .string()
+            .max(256)
+            .regex(
+              /^[A-Za-z_][A-Za-z0-9_]*$/,
+              'A variable name is letters, digits and _ , starting with a letter.',
+            ),
+          z.string().max(4096),
+        )
+        .optional(),
       cwd: z.string().min(1).max(2048).optional(),
     })
     .refine(

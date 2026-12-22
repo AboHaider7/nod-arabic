@@ -1869,7 +1869,18 @@ export async function createDiscoveredConnections(
           name: proposalSchema.shape.name,
           command: z.string().trim().min(1).max(2048),
           args: z.array(z.string().max(4096)).max(64).optional(),
-          env: z.record(z.string().max(256), z.string().max(4096)).optional(),
+          env: z
+            .record(
+              z
+                .string()
+                .max(256)
+                .regex(
+                  /^[A-Za-z_][A-Za-z0-9_]*$/,
+                  'A variable name is letters, digits and _ , starting with a letter.',
+                ),
+              z.string().max(4096),
+            )
+            .optional(),
           cwd: z.string().trim().min(1).max(2048).optional(),
         })
         .strict()
