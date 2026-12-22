@@ -291,13 +291,16 @@ export function compactHistory(history: RuntimeContext['history']) {
 
 function mcpContext(catalog: ReturnType<typeof mcpToolNames>, compact = false) {
   if (!catalog.length) return '';
-  let budget = compact ? 0 : 150;
+  // Tool names are the one thing a model cannot recover once they are gone, so they
+  // survive compaction: the budget is characters, not tools, and it is never zero.
+  let budget = compact ? 400 : 800;
   const lines = catalog.map(({ server, namespace, tools, revision }) => {
     let index = '';
-    if (tools.length && tools.length <= budget) {
-      budget -= tools.length;
-      const prefix = `mcp__${namespace}__`;
-      index = `; tools: ${tools.map(({ name }) => name.slice(prefix.length)).join(' ')}`;
+    const prefix = `mcp__${namespace}__`;
+    const names = tools.map(({ name }) => name.slice(prefix.length)).join(' ');
+    if (names && names.length <= budget) {
+      budget -= names.length;
+      index = `; tools: ${names}`;
     }
     return `${server.name} (${server.accountName}): mcp__${namespace}__<tool>, ${tools.length} tools${index}; skills read mcp__${namespace}; guide revision ${revision}`;
   });

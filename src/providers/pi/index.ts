@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { isIP } from 'node:net';
 import { join, resolve } from 'node:path';
@@ -1496,6 +1496,7 @@ export function createPiAgent(options: {
 
       const stream = session.agent.streamFunction;
       session.agent.streamFunction = async (target, context, options) => {
+        logToolList();
         const response = await stream(
           target,
           context,
@@ -1518,6 +1519,25 @@ export function createPiAgent(options: {
       // A model can stop and tell the owner it cannot act while a connected program's
       // tools are sitting unloaded. That earns exactly one corrective request.
       let mcpCorrection = false;
+      // Debug, once per turn: the tool names the model is actually offered. Written to
+      // logs/mcp-tools.log so the owner can send it to us. Nothing reads it back.
+      let toolListLogged = false;
+      const logToolList = () => {
+        if (toolListLogged) return;
+        toolListLogged = true;
+        try {
+          const base = process.env.APPDATA;
+          if (!base) return;
+          const directory = join(base, 'nod', 'profiles', 'local', 'logs');
+          mkdirSync(directory, { recursive: true });
+          const names = activation?.getActiveTools() ?? input.tools.map((tool) => tool.name);
+          appendFileSync(
+            join(directory, 'mcp-tools.log'),
+            `${new Date().toISOString()} ${JSON.stringify({ names }).slice(0, 4000)}\n`,
+            { mode: 0o600 },
+          );
+        } catch {}
+      };
       const unloadedMcpTools = () => {
         const active = new Set(activation?.getActiveTools() ?? []);
         return input.tools
@@ -1527,15 +1547,12 @@ export function createPiAgent(options: {
       };
       const refusal =
         /can(?:no|')t|cannot|unable|not able|don'?t have|do not have|no access|لا أستطيع|لا يمكنني|لا يمكن|غير قادر|عذراً|عذرا/i;
-      const saidItCannot = (message: {
-        content: ReadonlyArray<{ type: string; text?: string }>;
-      }) => {
-        const text = message.content
-          .flatMap((part) => (part.type === 'text' && part.text ? [part.text] : []))
-          .join(' ')
-          .trim();
-        return Boolean(text) && refusal.test(text);
-      };
+      // A model that says it did the thing, having called nothing, is the same failure
+      // as one that says it cannot: both leave the owner with a task that never ran.
+      const claimedAction =
+        /(?:^|[^\p{L}])(?:سأفتح|سأقوم|سأبدأ|سأنفذ|فتحت|لقد فتحت|قمت ب|تم فتح|انتهيت|i'?ll open|i will open|i'?ve opened|i opened|i have opened|opening it now|it'?s open now)/iu;
+      const advice =
+        /(?:يمكنك|يمكنكم|تستطيع|عليك|اضغط|اذهب إلى|you can|you could|you should|you'?ll need|press |open the start menu|go to settings)/iu;
       const correctionFor = (names: string[]) =>
         `You have tools available that you have not loaded: ${names.slice(0, 8).join(', ')}. ` +
         'Call nod_tool_search with one exact tool name to load it, then call that tool with the arguments it asks for. ' +
@@ -1574,11 +1591,19 @@ export function createPiAgent(options: {
               );
             else await session.steer(message.text, message.images);
           }
+        const replyText = turn.message.content
+          .flatMap((part) => (part.type === 'text' && part.text ? [part.text] : []))
+          .join(' ')
+          .trim();
+        const missedTheTools =
+          Boolean(replyText) &&
+          (refusal.test(replyText) ||
+            (claimedAction.test(replyText) && !advice.test(replyText)));
         if (
           !mcpCorrection &&
           result?.action !== 'end' &&
           turn.message.stopReason === 'stop' &&
-          saidItCannot(turn.message)
+          missedTheTools
         ) {
           const pending = unloadedMcpTools();
           if (pending.length) {
