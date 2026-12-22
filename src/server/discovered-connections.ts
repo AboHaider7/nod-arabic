@@ -197,6 +197,13 @@ export async function createDiscoveredConnections(
     baseUrl: string;
     grantVault: Awaited<ReturnType<typeof createAppGrantVault>>;
     transport: DiscoveredTransport;
+  // Builds a transport for a program the owner added on their own computer.
+  stdio?: (spec: {
+    command: string;
+    args: string[];
+    env?: Record<string, string>;
+    cwd?: string;
+  }) => DiscoveredTransport;
     oauth: DiscoveredOAuth;
     runCli?: (
       threadId: string,
@@ -425,6 +432,26 @@ export async function createDiscoveredConnections(
         paths.push({ ...path, id: pathId });
         continue;
       }
+      if (path.kind === 'mcp' && path.transport === 'stdio') {
+        // A program on this computer: prove it answers before saving the connection.
+        if (!options.stdio) throw error('Programs on this computer are unavailable.', 503);
+        if (!path.command) throw error('This MCP server has no command to run.');
+        const checked = await options
+          .stdio({
+            command: path.command,
+            args: path.args ?? [],
+            ...(path.env ? { env: path.env } : {}),
+            ...(path.cwd ? { cwd: path.cwd } : {}),
+          })
+          .validateEndpoint(path.endpoint)
+          .catch((cause: unknown) => {
+            throw error(
+              `Nod could not start that program: ${cause instanceof Error ? cause.message : String(cause)}`,
+            );
+          });
+        paths.push({ ...path, endpoint: checked, id: pathId });
+        continue;
+      }
       const local =
         localOrigin !== undefined &&
         options.local !== undefined &&
@@ -464,7 +491,21 @@ export async function createDiscoveredConnections(
     return { name, url: `/apps?connect=${id}` };
   }
   const locals = new Map<string, { transport: DiscoveredTransport; oauth: DiscoveredOAuth }>();
+  function stdioSpec(path: Extract<AccessPath, { kind: 'mcp' }>) {
+    if (path.transport !== 'stdio') return undefined;
+    if (!path.command) throw error('This MCP server has no command to run.', 409);
+    return {
+      command: path.command,
+      args: path.args ?? [],
+      ...(path.env ? { env: path.env } : {}),
+      ...(path.cwd ? { cwd: path.cwd } : {}),
+    };
+  }
   function via(path: AccessPath) {
+    if (path.kind === 'mcp' && path.transport === 'stdio') {
+      if (!options.stdio) throw error('Programs on this computer are unavailable.', 503);
+      return { transport: options.stdio(stdioSpec(path)!), oauth: options.oauth };
+    }
     if (path.kind === 'cli' || !path.local)
       return { transport: options.transport, oauth: options.oauth };
     if (!options.local) throw error('Connections to local addresses are unavailable.', 503);
@@ -1218,11 +1259,12 @@ export async function createDiscoveredConnections(
     const value = (async () => {
       await assertBinding(row);
       signal?.throwIfAborted();
-      const token = await tokenFor(row, path, signal);
+      const stdio = path.transport === 'stdio';
+      const token = stdio ? '' : await tokenFor(row, path, signal);
       await assertBinding(row);
       signal?.throwIfAborted();
       const { tools, instructions } = await via(path)
-        .transport.listTools(path.endpoint, headers(path, token), signal)
+        .transport.listTools(path.endpoint, stdio ? {} : headers(path, token), signal)
         .catch((cause: unknown) => {
           signal?.throwIfAborted();
           const fields =
@@ -1707,10 +1749,11 @@ export async function createDiscoveredConnections(
         async () => {
           signal?.throwIfAborted();
           await assertBinding(row, expectedBinding);
-          token = await tokenFor(row, path, signal);
+          const stdio = path.kind === 'mcp' && path.transport === 'stdio';
+          token = stdio ? '' : await tokenFor(row, path, signal);
           await assertBinding(row, expectedBinding);
           signal?.throwIfAborted();
-          secrets.push(token);
+          if (token) secrets.push(token);
           const environment =
             path.kind !== 'cli' || !path.env
               ? {}
@@ -1740,7 +1783,7 @@ export async function createDiscoveredConnections(
           } else
             result = await via(call.path).transport.callTool(
               call.path.endpoint,
-              headers(call.path, token),
+              call.path.transport === 'stdio' ? {} : headers(call.path, token),
               call.tool,
               call.input,
               signal,
@@ -1803,6 +1846,44 @@ export async function createDiscoveredConnections(
       return { name: input.data.name };
     });
     app.post('/api/apps/mcp', async (request, reply) => {
+      const stdioInput = z
+        .object({
+          name: proposalSchema.shape.name,
+          command: z.string().trim().min(1).max(2048),
+          args: z.array(z.string().max(4096)).max(64).optional(),
+          env: z.record(z.string().max(256), z.string().max(4096)).optional(),
+          cwd: z.string().trim().min(1).max(2048).optional(),
+        })
+        .strict()
+        .safeParse(request.body);
+      if (stdioInput.success) {
+        const { name, command, args, env, cwd } = stdioInput.data;
+        const service = `mcp-${createHash('sha256')
+          .update(JSON.stringify(['stdio', command, args ?? [], env ?? {}, cwd ?? '']))
+          .digest('hex')
+          .slice(0, 24)}`;
+        const result = await create(
+          {
+            name,
+            service,
+            paths: [
+              {
+                kind: 'mcp',
+                transport: 'stdio',
+                endpoint: `stdio://${service}`,
+                auth: 'bearer',
+                command,
+                args: args ?? [],
+                ...(env ? { env } : {}),
+                ...(cwd ? { cwd } : {}),
+              },
+            ],
+          },
+          undefined,
+          'apps',
+        );
+        return reply.header('Cache-Control', 'no-store').send(result);
+      }
       const parsed = z
         .object({
           name: proposalSchema.shape.name,

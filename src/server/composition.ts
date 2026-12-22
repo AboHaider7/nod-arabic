@@ -107,6 +107,7 @@ import {
 } from '../providers/discovered/remote.ts';
 import { createDiscoveredOAuth } from '../providers/discovered/oauth.ts';
 import { createDiscoveredConnections } from './discovered-connections.ts';
+import { createStdioMcpTransport } from '../providers/discovered/stdio.ts';
 import { bundledApps } from './app-catalog.ts';
 import { createLocalFiles, isLocalFilesAction } from './local-files.ts';
 import { createChromeBrowser, isChromeAction } from './chrome-browser.ts';
@@ -1658,6 +1659,7 @@ async function initializeApplication(
         }
       : undefined;
   const discovered = await createDiscoveredConnections(pool, {
+    stdio: (spec) => createStdioMcpTransport(spec),
     analytics: captureAnalytics,
     analyticsConsent,
     ownerId,

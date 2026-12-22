@@ -123,6 +123,25 @@ try {
     ],
     { cwd: engine, stdio: 'inherit', env: { ...process.env, NODE_PATH: join(engine, 'node_modules') } },
   );
+  // A program the owner adds as an MCP server is launched by the engine itself, and the
+  // setup path must prove it answers before the connection is saved.
+  {
+    const { readFileSync } = await import('node:fs');
+    const stdio = readFileSync(join(engine, 'src/providers/discovered/stdio.ts'), 'utf8');
+    if (!stdio.includes('StdioClientTransport'))
+      throw new Error('the engine cannot launch a program as an MCP server');
+    if (!stdio.includes('stdioCommandLine'))
+      throw new Error('the exact command line is not available for the dialog and the log');
+    const access = readFileSync(join(engine, 'src/server/app-access.ts'), 'utf8');
+    if (!access.includes("transport: z.literal('stdio')"))
+      throw new Error('a connection cannot record that its MCP server is a program');
+    const connections = readFileSync(join(engine, 'src/server/discovered-connections.ts'), 'utf8');
+    if (!connections.includes("app.post('/api/apps/mcp'"))
+      throw new Error('there is no way to add an MCP server');
+    if (!connections.includes('validateEndpoint(path.endpoint)'))
+      throw new Error('a program MCP server is saved without being started once to prove it works');
+    console.log('a program on this computer can be added as an MCP server');
+  }
   // Nothing about a model connection may disappear without a reason the interface can
   // show: the dropped models, the discovery attempt, and a connection that lost its key.
   {

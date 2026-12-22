@@ -66,14 +66,33 @@ export const appAccessSchema = z.discriminatedUnion('kind', [
         (path.auth === 'oauth' || (!path.oauth && !path.scope && !path.clientIdRequired)) &&
         (!path.apiKeyHeader || path.auth === 'x-api-key'),
     ),
-  z.object({
-    kind: z.literal('mcp'),
-    endpoint: z.url().max(2048),
-    auth: z.enum(['bearer', 'x-api-key', 'oauth']).default('bearer'),
-    testPath: z.string().max(500).optional(),
-    scope: z.string().trim().min(1).max(appScopeMaxLength).optional(),
-    clientIdRequired: z.boolean().optional(),
-  }),
+  z
+    .object({
+      kind: z.literal('mcp'),
+      endpoint: z.url().max(2048),
+      auth: z.enum(['bearer', 'x-api-key', 'oauth']).default('bearer'),
+      testPath: z.string().max(500).optional(),
+      scope: z.string().trim().min(1).max(appScopeMaxLength).optional(),
+      clientIdRequired: z.boolean().optional(),
+      // A program the owner added on their own computer, launched as a child process of
+      // the engine. Only owner-added MCP servers may use it; bundled apps never do.
+      transport: z.literal('stdio').optional(),
+      command: z.string().min(1).max(2048).optional(),
+      args: z.array(z.string().max(4096)).max(64).optional(),
+      env: z.record(z.string().max(256), z.string().max(4096)).optional(),
+      cwd: z.string().min(1).max(2048).optional(),
+    })
+    .refine(
+      (path) =>
+        path.transport === 'stdio'
+          ? Boolean(path.command) &&
+            path.endpoint.startsWith('stdio://') &&
+            path.auth === 'bearer' &&
+            !path.scope &&
+            !path.clientIdRequired
+          : !path.command && !path.args && !path.env && !path.cwd,
+      'A program on this computer needs its command, and an address needs nothing else.',
+    ),
   z.object({
     kind: z.literal('cli'),
     command: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/),
