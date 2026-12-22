@@ -1,3 +1,4 @@
+import { checkRuntimeFiles } from './check-runtime-files.mjs';
 import { copyEngineSource } from './engine-source.mjs';
 import { cp, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -113,6 +114,14 @@ await rename(engine, join(application, 'resources/engine'));
 await cp(visualRuntime, application, { recursive: true });
 await hardenElectron(join(application, 'nod.exe'));
 await copyAgentDesktop(application, 'win32', 'x64');
+// A file the app opens on its way to the first window was missing from a shipped
+// installer once and reached the owner as a crash. Refuse to build the installer if
+// any of them is absent from the package, including reads main.mjs itself names.
+await checkRuntimeFiles({
+  root,
+  source: join(application, 'resources/app'),
+  engine: join(application, 'resources/engine'),
+});
 if (signed) await signWindowsFiles(await windowsCodeFiles(application));
 const installedRuntime = join(application, 'resources/engine/windows-runtime');
 manifest.transport = {
